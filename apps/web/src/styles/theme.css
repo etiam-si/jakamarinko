@@ -71,7 +71,7 @@
   --card-foreground: #0b1526;
   --popover: #ffffff;
   --popover-foreground: #0b1526;
-  --primary: #1e4fd8;
+  --primary: #1c48c8;
   --primary-foreground: #ffffff;
   /* The far end of the primary button's gradient. */
   --primary-deep: #0f2a7a;
@@ -90,7 +90,7 @@
   --info: #0b6a8a;
   --border: #d7dde8;
   --input: #c3ccdb;
-  --ring: #1e4fd8;
+  --ring: #1c48c8;
   /* Photos keep the same muted navy-blue tint in both themes (a vivid blue is too loud on skin). */
   --photo-tint: #1d3d7a;
 
@@ -106,7 +106,7 @@
   --zone-4-foreground: #0b1526;
   --zone-5-foreground: #ffffff;
 
-  --chart-1: #1e4fd8;
+  --chart-1: #1c48c8;
   --chart-2: #e8542a;
   --chart-3: #0b6e6a;
   --chart-4: #d9a21b;
@@ -114,12 +114,12 @@
 
   --sidebar: #eef1f6;
   --sidebar-foreground: #0b1526;
-  --sidebar-primary: #1e4fd8;
+  --sidebar-primary: #1c48c8;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #e7edfb;
   --sidebar-accent-foreground: #0b1526;
   --sidebar-border: #d7dde8;
-  --sidebar-ring: #1e4fd8;
+  --sidebar-ring: #1c48c8;
 }
 
 .dark {

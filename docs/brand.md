@@ -41,7 +41,7 @@ Tokens live in `apps/web/src/styles/theme.css` (light on `:root`, dark on `.dark
 |---|---|---|---|
 | Background "paper" | `#F5F7FA` | `#070D1A` | pages |
 | Foreground "ink" | `#0B1526` | `#E8EDF6` | text |
-| Primary "cobalt" | `#1E4FD8` | `#6D9BFF` | buttons, links (the full palette and why: [design.md](design.md#colour)) |
+| Primary "cobalt" | `#1C48C8` | `#6D9BFF` | buttons, links (the full palette and why: [design.md](design.md#colour)) |
 | Signal | `#E8542A` | `#F26A41` | the one thing that matters on a screen: a dot, a tick, a marker. Never large areas, never body text. |
 | Destructive | `#B42318` | `#F97066` | cancel, delete, errors |
 

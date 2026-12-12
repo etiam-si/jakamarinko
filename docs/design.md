@@ -13,7 +13,7 @@ Blue since T20 (it replaced the old spruce green). Navy ink gives the weight, a 
 | `background` | `#F5F7FA` cool paper | `#070D1A` deep navy | pages, bands |
 | `foreground` | `#0B1526` navy ink | `#E8EDF6` | text, the logo |
 | `card` | `#FFFFFF` | `#0F1729` | cards, popovers |
-| `primary` | `#1E4FD8` cobalt | `#6D9BFF` sky | buttons, links, picked states, focus ring |
+| `primary` | `#1C48C8` cobalt | `#6D9BFF` sky | buttons, links, picked states, focus ring |
 | `primary-deep` | `#0F2A7A` deep cobalt | `#5585FA` | button gradient end; in light also the phone menu and sign-in panel surface |
 | `secondary` / `accent` | `#E7EDFB` / text `#1A45C2` | `#18223A` | quiet buttons, hovers |
 | `muted` / `muted-foreground` | `#EDF0F5` / `#4B566B` | `#131C30` / `#9BA7BF` | quiet surfaces, secondary text |

@@ -8,7 +8,7 @@ export const theme = {
   background: "#f5f7fa",
   tint: "#eef1f6",
   // Cobalt (the primary): the header band and the one button.
-  accent: "#1e4fd8",
+  accent: "#1c48c8",
   accentText: "#ffffff",
   signal: "#e8542a",
   // Training zones, cool to hot: the stripe under the header, like on the site.
