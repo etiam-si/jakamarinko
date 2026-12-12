@@ -193,15 +193,15 @@ for (const locale of ["en", "sl"] as const) {
     await expect(page.getByRole("button", { name: new RegExp(`^${locale === "en" ? "Continue" : "Nadaljuj"}`) })).toHaveCount(0);
     await noAxeViolations(page);
     await shot(page, `375-${locale}-0-guide.png`);
-    await page.getByRole("radio", { name: g.cycling }).check({ force: true });
-    await page.getByRole("radio", { name: g.zones }).check({ force: true });
-    await page.getByRole("radio", { name: g.first }).check({ force: true });
+    await page.locator("label").filter({ hasText: new RegExp(`^${g.cycling}$`) }).click();
+    await page.locator("label").filter({ hasText: new RegExp(`^${g.zones}$`) }).click();
+    await page.locator("label").filter({ hasText: new RegExp(`^${g.first}$`) }).click();
     const suggestion = page.getByTestId("guide-suggestion");
     await expect(suggestion.getByRole("heading")).toHaveText(g.lactate);
     // Changing an answer changes the suggestion.
-    await page.getByRole("radio", { name: g.running }).check({ force: true });
-    await page.getByRole("radio", { name: g.faster }).check({ force: true });
-    await page.getByRole("radio", { name: g.before }).check({ force: true });
+    await page.locator("label").filter({ hasText: new RegExp(`^${g.running}$`) }).click();
+    await page.locator("label").filter({ hasText: new RegExp(`^${g.faster}$`) }).click();
+    await page.locator("label").filter({ hasText: new RegExp(`^${g.before}$`) }).click();
     await expect(suggestion.getByRole("heading")).toHaveText(g.runner);
     await suggestion.getByText(g.about).click();
     await expect(suggestion.getByText(g.words)).toBeVisible();
