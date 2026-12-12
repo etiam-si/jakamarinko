@@ -4,7 +4,7 @@
 
 **Depends on:** the restored t4a deploy (PR #41). **Blocks:** nothing.
 
-**Owns:** `.github/workflows/deploy.yml`, the "Deploy" section of `infra/README.md`, `Dockerfile` (CI speed only). Adds one `test.describe.configure` line to `apps/web/e2e/polish-site.spec.ts` (T18), because one file in one worker was most of the e2e time.
+**Owns:** `.github/workflows/deploy.yml`, the "Deploy" section of `infra/README.md`, `Dockerfile` (CI speed only). Adds one `test.describe.configure` line to `apps/web/e2e/polish-site.spec.ts` (T18), because one file in one worker was most of the e2e time, and fixes a race in `apps/web/e2e/coach-booking.spec.ts` (T12) that sharding exposed.
 
 ## Build
 1. **Push to `main`:** no e2e re-run. Check (typecheck, test) and the image build run side by side; deploy waits for both.
