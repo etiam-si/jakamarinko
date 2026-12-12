@@ -16,7 +16,7 @@ type Props = {
 };
 
 // Branded frame for every email, built from tables and inline styles (react-email) so Gmail, Outlook and Apple Mail
-// show the same thing: the spruce header with the logo, the zone stripe, a white card, and the footer below it.
+// show the same thing: the cobalt header with the logo, the zone stripe, a white card, and the footer below it.
 export function Layout({ locale, preview, children, unsubscribeUrl }: Props) {
   const m = messagesFor(locale).layout;
   return (
@@ -72,7 +72,7 @@ export function P({ children, style }: { children: ReactNode; style?: CSSPropert
   return <Text style={{ fontSize: 16, lineHeight: "26px", color: theme.ink, margin: "0 0 16px", ...style }}>{children}</Text>;
 }
 
-// The one action of an email: a spruce button, as a link with inline colours so every client draws it.
+// The one action of an email: a cobalt button, as a link with inline colours so every client draws it.
 export function Action({ href, children }: { href: string; children: ReactNode }) {
   return (
     <Section style={{ margin: "8px 0 24px" }}>
