@@ -1,6 +1,7 @@
 "use client";
 
 import type { Service } from "@jakamarinko/api";
+import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { z } from "zod";
@@ -152,6 +153,8 @@ export function DetailsStep({
 
 function HealthQuestions({ value, onChange, invalid }: { value: HealthForm; onChange: (h: HealthForm) => void; invalid: boolean }) {
   const t = useTranslations("booking.health");
+  const b = useTranslations("booking");
+  const [noteOpen, setNoteOpen] = useState(false);
   return (
     <fieldset className="flex flex-col gap-4 rounded-xl border bg-card p-4 shadow-sm sm:p-5" aria-describedby={invalid ? "health-error" : undefined}>
       <legend className="px-1 font-heading text-lg font-bold font-stretch-expanded">{t("heading")}</legend>
@@ -185,10 +188,18 @@ function HealthQuestions({ value, onChange, invalid }: { value: HealthForm; onCh
           {t("doctorNote")}
         </p>
       )}
-      <Field className="border-t border-border pt-4">
-        <Label htmlFor="health-other">{t("other")}</Label>
-        <Textarea id="health-other" maxLength={500} value={value.other ?? ""} onChange={(e) => onChange({ ...value, other: e.target.value })} />
-      </Field>
+      {/* Rarely needed: the note stays folded until asked for (or already written). */}
+      {noteOpen || value.other ? (
+        <Field className="border-t border-border pt-4">
+          <Label htmlFor="health-other">{t("other")}</Label>
+          <Textarea id="health-other" autoFocus={noteOpen} maxLength={500} value={value.other ?? ""} onChange={(e) => onChange({ ...value, other: e.target.value })} />
+        </Field>
+      ) : (
+        <Button type="button" variant="ghost" className="h-11 self-start px-3 text-primary" onClick={() => setNoteOpen(true)}>
+          <Plus aria-hidden />
+          {b("details.healthNote")}
+        </Button>
+      )}
     </fieldset>
   );
 }
