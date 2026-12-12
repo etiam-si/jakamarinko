@@ -182,7 +182,7 @@ platform features only: CSS, the View Transitions API and scroll-driven animatio
 | `animate-settle` | 1.4 s, scale 1.06 → 1, **no fade** | the hero photo (`PhotoFrame hero`): never delays the LCP |
 | `animate-fill-x` | 900 ms | the zone strip under the hero photo |
 | `.draw-path` | 1.6 s | chart lines (lactate curve, Šmarna gora) draw themselves in |
-| `.chart-band` / `.chart-dot` | 700 ms, 70 ms stagger / pop after the line | the lactate curve builds up: zones rise, line draws, thresholds land |
+| `.chart-band` / `.chart-dot` | 700 ms, 70 ms stagger / pop after the line | a lactate curve that scrolls in builds up: zones rise, line draws, thresholds land (one on screen at load is just there) |
 
 - **Page transitions** (`components/ui/page-transition.tsx`, React `<ViewTransition>`): the old page fades back in
   160 ms, the new one rises in (420 ms). The header is its own still layer (`view-transition-name: site-header`), so it

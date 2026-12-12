@@ -332,22 +332,22 @@
   from { opacity: 0; transform: translateY(12px); }
 }
 
-/* Charts build up as their section comes in: the zone bands of the lactate curve rise one after another, then the
-   line draws and the threshold dots land on it. */
-.chart-band {
+/* Charts build up as their section scrolls in ([data-reveal="in"]): the zone bands of the lactate curve rise one after
+   another, then the line draws and the threshold dots land on it. A chart already on screen at load (the lab hero)
+   is simply there, so these frames never compete with the page's first work. */
+[data-reveal="in"] .chart-band {
   transform-box: fill-box;
   transform-origin: bottom;
   animation: grow-y 700ms var(--ease-out-expo) both;
   animation-delay: calc(var(--i, 0) * 70ms);
 }
-.chart-dot {
+[data-reveal="in"] .chart-dot {
   transform-box: fill-box;
   transform-origin: center;
   animation: pop-in 420ms var(--ease-out-expo) both;
   animation-delay: calc(900ms + var(--i, 0) * 250ms);
 }
 [data-reveal="pending"] :is(.chart-band, .chart-dot) {
-  animation: none;
   opacity: 0;
 }
 @keyframes grow-y {
