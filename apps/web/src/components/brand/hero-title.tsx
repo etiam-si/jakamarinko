@@ -1,7 +1,7 @@
 import { cn } from "cn";
 
 // A page's h1. Hooks are often two short sentences ("Stop guessing. Train in your own zones."): each starts on its own
-// line, the second in spruce, so the turn in the sentence is the turn in the type. Rises in on load with a transform
+// line, the second in the primary blue, so the turn in the sentence is the turn in the type. Rises in on load with a transform
 // only, so it paints at once (LCP).
 export function HeroTitle({ children, className }: { children: string; className?: string }) {
   const [first, ...rest] = children.split(/(?<=[.!?])\s+/);

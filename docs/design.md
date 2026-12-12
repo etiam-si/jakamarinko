@@ -2,7 +2,28 @@
 
 How screens are built. The brand (logo, colours, fonts, photos, tone) is in [brand.md](brand.md); this file is the system on top of it: proportions, components and page patterns. Live examples: `/en/styleguide`.
 
-Fonts: Archivo (headings use `font-heading font-stretch-expanded`), Martian Mono for eyebrows and units only. Colours: the tokens in `apps/web/src/styles/theme.css`, never raw hex. Radius `0.75rem` (`rounded-lg`), cards `rounded-xl`.
+Fonts: Archivo (headings use `font-heading font-stretch-expanded`), Martian Mono for eyebrows and units only. Colours: the tokens in `apps/web/src/styles/theme.css`, never raw hex.
+
+## Colour
+
+Blue since T20 (it replaced the old spruce green). Navy ink gives the weight, a vivid cobalt carries the actions, orange `signal` is the one accent. Blue reads as precise and clinical, which fits lab testing, and orange is its complement, so the single signal mark stands out without a second accent. Neutrals are cool (a touch of blue, never green or warm), so white cards sit crisply on the page.
+
+| Token | Light | Dark (`.dark` scopes: navy bands, footer, featured cards, phone menu) | Use |
+|---|---|---|---|
+| `background` | `#F5F7FA` cool paper | `#070D1A` deep navy | pages, bands |
+| `foreground` | `#0B1526` navy ink | `#E8EDF6` | text, the logo |
+| `card` | `#FFFFFF` | `#0F1729` | cards, popovers |
+| `primary` | `#1C48C8` cobalt | `#6D9BFF` sky | buttons, links, picked states, focus ring |
+| `primary-deep` | `#0F2A7A` deep cobalt | `#5585FA` | button gradient end; in light also the phone menu and sign-in panel surface |
+| `secondary` / `accent` | `#E7EDFB` / text `#1A45C2` | `#18223A` | quiet buttons, hovers |
+| `muted` / `muted-foreground` | `#EDF0F5` / `#4B566B` | `#131C30` / `#9BA7BF` | quiet surfaces, secondary text |
+| `border` / `input` | `#D7DDE8` / `#C3CCDB` | `#222D45` / `#2E3A56` | rules, fields |
+| `signal` | `#E8542A` | `#F26A41` | the one thing that matters per view |
+| `info` | `#0B6A8A` teal-cyan | `#67D3EC` | info badges, kept apart from the cobalt primary |
+| `success` / `warning` / `destructive` | `#1C6448` / `#8A5300` / `#B42318` | `#6FD3A8` / `#F2C14E` / `#F97066` | status |
+| `photo-tint` | `#1D3D7A` muted navy | same | the `tinted` photo duotone (a vivid blue is too loud on skin) |
+
+Training zones are unchanged (cool to hot, colour-blind safe). Charts: `chart-1` cobalt, `chart-2` signal, `chart-3` teal (was blue, now apart from the primary), `chart-4` amber, `chart-5` slate. Contrast (WCAG AA, 4.5:1 for text) is checked by `src/styles/theme.test.ts` on every `pnpm test`; main ratios, light/dark: ink on paper 17.0/16.5, primary on paper 6.2/7.2, button text on primary 6.6/7.2, muted text on paper 6.9/8.0, signal-foreground on signal 5.0/6.4, light text on the deep cobalt menu 11.0. Radius `0.75rem` (`rounded-lg`), cards `rounded-xl`.
 
 ---
 
@@ -10,7 +31,7 @@ Fonts: Archivo (headings use `font-heading font-stretch-expanded`), Martian Mono
 
 | Element | Classes |
 |---|---|
-| Public hero title | `HeroTitle` (`components/brand/hero-title.tsx`, also what `SectionHeading as="h1"` renders): 36 → 40 → 48 → 60 px, extra-bold, expanded. A two-sentence hook breaks after the first sentence and sets the second in spruce |
+| Public hero title | `HeroTitle` (`components/brand/hero-title.tsx`, also what `SectionHeading as="h1"` renders): 36 → 40 → 48 → 60 px, extra-bold, expanded. A two-sentence hook breaks after the first sentence and sets the second in the primary blue |
 | Public section title (h2) | `SectionHeading`: `text-3xl md:text-[2.75rem] font-bold leading-[1.08]`, expanded |
 | App page title | `font-heading text-2xl md:text-3xl font-bold tracking-tight font-stretch-expanded` (`PageHeader`) |
 | Page subtitle | `text-sm md:text-base text-muted-foreground`, one line |
@@ -27,7 +48,7 @@ Fonts: Archivo (headings use `font-heading font-stretch-expanded`), Martian Mono
 
 | Context | Classes |
 |---|---|
-| Public section | `Section`: `max-w-6xl px-4 sm:px-6 md:px-8 py-16 md:py-24`; `tone="tinted"` (light band with rules) or `tone="dark"` (graphite band, one per page); fades in on scroll unless `reveal={false}` (heroes, forms) |
+| Public section | `Section`: `max-w-6xl px-4 sm:px-6 md:px-8 py-16 md:py-24`; `tone="tinted"` (light band with rules) or `tone="dark"` (navy band, one per page); fades in on scroll unless `reveal={false}` (heroes, forms) |
 | App page | `AppShell` main: `max-w-5xl`, `flex flex-col gap-8` between header, stats and content |
 | Stat grid | `grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4` |
 | Card internal | `p-5 md:p-6` |
@@ -42,9 +63,9 @@ Fonts: Archivo (headings use `font-heading font-stretch-expanded`), Martian Mono
 | Standard card | `rounded-xl border bg-card shadow-sm` (`Card`, `OverviewBlock`); public cards `rounded-2xl` |
 | Card that lifts | add `lift` (a `globals.css` utility): rises 3 px with `shadow-lg` on mouse hover only, presses to 99 % on touch. `Card interactive` does the same. For cards with an action (price, test, chooser rows, contact lines); never for plain text |
 | Product card | `PriceCard` (packages, landing offer) and `TestCard` (`components/site/test-card.tsx`): badge, name, chips (duration, preparation), a 48 px price, the saving line for bundles, one ticked list, the Book button at the bottom |
-| Featured card | `featured` on `PriceCard` / `TestCard`: the card gets the graphite surface (`dark` scope) with a spruce glow, so the button inside turns mint. One per list |
+| Featured card | `featured` on `PriceCard` / `TestCard`: the card gets the navy surface (`dark` scope) with a cobalt glow, so the button inside turns sky blue. One per list |
 | Table / list container | `rounded-xl border bg-card overflow-hidden`, rows `divide-y` |
-| Closing CTA band | `CtaBand`: `rounded-3xl` spruce gradient, light from the top right, the zone strip along the bottom edge, a light `secondary` button |
+| Closing CTA band | `CtaBand`: `rounded-3xl` cobalt gradient, light from the top right, the zone strip along the bottom edge, a light `secondary` button |
 | Soft panel (notes, summaries) | `rounded-lg bg-muted px-4 py-3` |
 | Warning note | `rounded-lg border border-warning/30 bg-warning/10 p-4` |
 
@@ -148,7 +169,7 @@ The base and variant styles are the `.btn` classes in `globals.css` (short class
 ## Public page layout
 
 - **Hook first** (`docs/content/conversion-playbook.md`): `h1` ≤ 10 words, subline ≤ 20 words, then **one** primary CTA with `data-cta="primary"` (the entry test: "Book a lactate test" → `/booking?service=lactate-profile`; on coaching the lead "Tell me your goal" → `/contact?package=coaching`), a secondary `outline` CTA, and one line of reassurance (price, VAT, free cancellation, where). All of it inside the first screen at 390 × 844.
-- **Proof right after the hero** (`ProofBand`, `data-proof`): Jaka's numbers on the graphite band, counting up. In full (with the race photo, from lg up) on home only; `compact` on lab and the landing pages.
+- **Proof right after the hero** (`ProofBand`, `data-proof`): Jaka's numbers on the navy band, counting up. In full (with the race photo, from lg up) on home only; `compact` on lab and the landing pages.
 - **Phones:** a hero with a photo gives the first screen to the words and the action (`hero-screen`), the photo follows. The headline is then the largest paint, however long the scripts take.
 - **Short pages:** the entry test ("Book a lactate test") at most three times per page; other sections end in a different action (outline). Long lists are compact: single tests and come-back offers in `TestList`, one-offs as rows, what a test includes behind a "What you get" disclosure.
 - **Every section ends in an action** with `data-cta="secondary"`. The page ends in a `CtaBand`.
@@ -160,11 +181,11 @@ The base and variant styles are the `.btn` classes in `globals.css` (short class
 
 ## Depth
 
-Light from above: shadows are graphite-tinted and layered (a hairline contact shadow plus a soft ambient one), defined
+Light from above: shadows are navy-ink-tinted and layered (a hairline contact shadow plus a soft ambient one), defined
 once in `theme.css` (`shadow-xs` … `shadow-xl`). Cards rest (`sm`), things that lift or float get `lg`/`xl` (a hovered
-card, the hero photo, popovers, the closing band). Three surfaces give the page its rhythm: firn (`bg-background`),
-tinted bands (`Section tone="tinted"`) and one graphite band per page (`Section tone="dark"`, the dark theme's tokens
-scoped to the band, so every component works on it unchanged). The footer is graphite too, under a zone strip.
+card, the hero photo, popovers, the closing band). Three surfaces give the page its rhythm: paper (`bg-background`),
+tinted bands (`Section tone="tinted"`) and one navy band per page (`Section tone="dark"`, the dark theme's tokens
+scoped to the band, so every component works on it unchanged). The footer is navy too, under a zone strip.
 
 ## Motion
 
@@ -197,7 +218,7 @@ Motion explains where something came from or that it responded. Never bouncy, ne
 
 ## Photos and signatures
 
-- `PhotoFrame` (`components/brand/photo-frame.tsx`): `hero` (eager, high priority, settles in), `depth` (spruce slab
+- `PhotoFrame` (`components/brand/photo-frame.tsx`): `hero` (eager, high priority, settles in), `depth` (cobalt slab
   offset behind, `shadow-xl`), `strip` (zone colours along the bottom), `overlay` (the race bib), `flush` (top of a
   card), `treatment="tinted"` for groups. Pass `sizes` that match the layout.
 - **Sharpness rule:** on a phone a photo is never shown wider than half its file's width (e2e checks it at 3×). The
@@ -219,8 +240,8 @@ real quotes from `components/site/testimonials.ts` (name, sport, quote EN/SL, `c
 the section shows Jaka's own results. Invented quotes presented as real customers are never published.
 ## Error pages, link previews and emails (T18, US-011)
 - **404 and error pages** (`components/errors/`): the race bib (`Bib`) carries the code (`404`, `DNF`), tilted −3°, next to an `h1`, one sentence and one primary action: Book a test on the 404, Try again on the error page, then outline buttons to Home, Lab tests and Contact. Public pages keep the header and footer around them (`(site)/not-found.tsx`, `(site)/error.tsx`).
-- **Link previews** (`app/og/[locale]/[page].png`, `components/site/og-image.tsx`): 1200×630, spruce panel with the light logo, a signal-orange eyebrow, the page title in Archivo Expanded 800, Jaka's photo on the right and the zone stripe along the bottom. Titles come from the page's messages; a new page adds one line to `ogPages`.
-- **Emails** (`packages/email/src/layout.tsx`): spruce header with `email-logo.png`, the zone stripe, a white card whose heading is the preview line, at most one spruce button (`Action`), booking details in a firn box with a spruce left rule, and the contact footer under the card. Tables and inline styles only; colours in `packages/email/src/theme.ts` mirror `theme.css`.
+- **Link previews** (`app/og/[locale]/[page].png`, `components/site/og-image.tsx`): 1200×630, cobalt panel with the light logo, a signal-orange eyebrow, the page title in Archivo Expanded 800, Jaka's photo on the right and the zone stripe along the bottom. Titles come from the page's messages; a new page adds one line to `ogPages`.
+- **Emails** (`packages/email/src/layout.tsx`): cobalt header with `email-logo.png`, the zone stripe, a white card whose heading is the preview line, at most one cobalt button (`Action`), booking details in a light paper box with a cobalt left rule, and the contact footer under the card. Tables and inline styles only; colours in `packages/email/src/theme.ts` mirror `theme.css`.
 - **Fonts** (`styles/fonts.ts`): self-hosted subsets of Archivo (wght 400–800, wdth 100–125) and Martian Mono (400–700). A weight or width outside those ranges, or a character outside the list there, needs a new subset.
 
 ## Header, account and language (T18, customer-login)
@@ -228,21 +249,21 @@ the section shows Jaka's own results. Invented quotes presented as real customer
 | Element | Pattern |
 |---|---|
 | Site header | `components/site/header.tsx`: fixed, with a spacer of its height in the flow (its states never move the page). At the top it sits on the page with no edge; scrolled (`data-scrolled="true"`) it turns `bg-background/75` with `backdrop-blur-xl`, a hairline and a soft shadow, and the bar goes 64 → 56 px. On phones it slides away while reading down and returns on any scroll up. Logo left, pages centred (lg up), language, account and "Book a test" right |
-| Current page | `aria-current="page"` on the nav link: a 2 px signal line under it. Hover draws a quiet graphite line from the left |
-| Phone menu | Below lg: a full-screen deep spruce dialog (`dark` tokens inside), opening as a circle out of the menu button, its rows rising in 35 ms apart. Pages in large expanded type with an arrow (the current one has the signal dot), then the account, the language and, pinned to the bottom, "Book a test". Modal: focus trap, page scroll locked, Escape returns to the button |
+| Current page | `aria-current="page"` on the nav link: a 2 px signal line under it. Hover draws a quiet ink line from the left |
+| Phone menu | Below lg: a full-screen deep cobalt dialog (`dark` tokens inside), opening as a circle out of the menu button, its rows rising in 35 ms apart. Pages in large expanded type with an arrow (the current one has the signal dot), then the account, the language and, pinned to the bottom, "Book a test". Modal: focus trap, page scroll locked, Escape returns to the button |
 | Language | `LanguageMenu`: one button named "Language"/"Jezik" (globe, `EN`, chevron) with a menu of the languages; keeps the path, query and hash. `LocaleSwitcher` is the compact `EN | SL` pill for ad landing pages |
-| Account entry | Signed out: "Sign in" (icon only on phones). Signed in: the person's initials in a round spruce `AccountAvatar` (round, so it never reads as the logo's bib) opening My account, My bookings, Coach area (staff), Sign out. The page ships "Sign in" (static); the browser asks for the session and swaps in the avatar, in a box of the same width |
+| Account entry | Signed out: "Sign in" (icon only on phones). Signed in: the person's initials in a round cobalt `AccountAvatar` (round, so it never reads as the logo's bib) opening My account, My bookings, Coach area (staff), Sign out. The page ships "Sign in" (static); the browser asks for the session and swaps in the avatar, in a box of the same width |
 | Date tile | `DateTile` (account): a booking's day printed like a race number, month / day / weekday; muted for bookings that are over |
 
 ## Sign-in
 
-Split screen from md: the form on the right ("← Back to the site" and the language above it) (max-w-sm, vertically centred), the brand panel on the left: deep spruce, Jaka's finish photo pinned on like a bib (tilted 2°, four pin holes), and three things an account gives you. On phones the form comes first and the panel follows without the photo. The sent state replaces the form: the heading becomes "Check your inbox", the address is shown, "Open Gmail/Outlook" when the domain is theirs, and "Send the link again" waits 30 s (`resendCooldown`) with a live countdown. Google, when configured, is the first button, with its own G.
+Split screen from md: the form on the right ("← Back to the site" and the language above it) (max-w-sm, vertically centred), the brand panel on the left: deep cobalt, Jaka's finish photo pinned on like a bib (tilted 2°, four pin holes), and three things an account gives you. On phones the form comes first and the panel follows without the photo. The sent state replaces the form: the heading becomes "Check your inbox", the address is shown, "Open Gmail/Outlook" when the domain is theirs, and "Send the link again" waits 30 s (`resendCooldown`) with a live countdown. Google, when configured, is the first button, with its own G.
 
 ## Booking flow
 
-- **Progress:** four segments filling in spruce, with numbered labels from sm; on phones one line `STEP 2 OF 4 · DATE AND TIME`. The current step has `aria-current="step"` and `aria-label="Step 2 of 4: Date and time"`.
+- **Progress:** four segments filling in cobalt, with numbered labels from sm; on phones one line `STEP 2 OF 4 · DATE AND TIME`. The current step has `aria-current="step"` and `aria-label="Step 2 of 4: Date and time"`.
 - **Step changes:** the new step fades and slides 12 px in from the side it comes from (300 ms ease-out); nothing moves on the first load or with reduced motion.
-- **Tiles:** `Choice` `card` for services (radio dot, spruce outline when picked, badge and one line of what you get), `chip` for days (weekday over date) and times (mono). "Next free" picks the earliest time in one tap; once a time is picked, Continue sticks to the bottom on phones.
+- **Tiles:** `Choice` `card` for services (radio dot, cobalt outline when picked, badge and one line of what you get), `chip` for days (weekday over date) and times (mono). "Next free" picks the earliest time in one tap; once a time is picked, Continue sticks to the bottom on phones.
 - **Phones:** no card around the steps; they use the page gutter.
 
 ## Cookie banner

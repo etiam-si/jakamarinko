@@ -34,7 +34,7 @@ const read = (file: string) => readFile(path.join(/* turbopackIgnore: true */ pr
 const dataUri = async (file: string, type: string) => `data:${type};base64,${(await read(file)).toString("base64")}`;
 const zones = ["#9cc3e6", "#2f6fb3", "#f2c14e", "#e8742a", "#b8232f"];
 
-// Spruce panel with the logo and the page title in Archivo, Jaka's photo on the right, and the zone colours along the
+// Cobalt panel with the logo and the page title in Archivo, Jaka's photo on the right, and the zone colours along the
 // bottom like on the site. Rendered at build time, so reading from the repo is fine.
 export async function ogImage(locale: string, key: string) {
   const page = ogPages[key] ?? ogPages.home!;
@@ -49,7 +49,7 @@ export async function ogImage(locale: string, key: string) {
 
   return new ImageResponse(
     (
-      <div style={{ display: "flex", width: "100%", height: "100%", backgroundColor: "#0c3029", fontFamily: "Archivo" }}>
+      <div style={{ display: "flex", width: "100%", height: "100%", backgroundColor: "#0b1f5c", fontFamily: "Archivo" }}>
         <div
           style={{
             display: "flex",
@@ -57,7 +57,7 @@ export async function ogImage(locale: string, key: string) {
             justifyContent: "space-between",
             width: 780,
             padding: "60px 64px 76px",
-            backgroundImage: "linear-gradient(135deg, #15493f 0%, #0c3029 100%)",
+            backgroundImage: "linear-gradient(135deg, #1a44bf 0%, #0b1f5c 100%)",
           }}
         >
           <img src={logo} height={92} width={292} alt="" />
@@ -65,11 +65,11 @@ export async function ogImage(locale: string, key: string) {
             <div style={{ display: "flex", fontSize: 22, fontWeight: 500, letterSpacing: 4, textTransform: "uppercase", color: "#f0784f" }}>
               {page.eyebrow ? t(page.eyebrow) : BRAND_LINE}
             </div>
-            <div style={{ display: "flex", fontSize: 56, fontWeight: 800, lineHeight: 1.08, letterSpacing: -1, color: "#f4f6f5" }}>
+            <div style={{ display: "flex", fontSize: 56, fontWeight: 800, lineHeight: 1.08, letterSpacing: -1, color: "#f5f7fa" }}>
               {t(page.title)}
             </div>
           </div>
-          <div style={{ display: "flex", fontSize: 22, fontWeight: 500, color: "#9fb8b1" }}>{new URL(siteUrl).host}</div>
+          <div style={{ display: "flex", fontSize: 22, fontWeight: 500, color: "#aebde0" }}>{new URL(siteUrl).host}</div>
         </div>
         <img src={picture} width={420} height={630} alt="" style={{ objectFit: "cover" }} />
         <div style={{ display: "flex", position: "absolute", left: 0, right: 0, bottom: 0, height: 12 }}>
