@@ -3,9 +3,10 @@ import { ArrowRight, Check, Gauge, MessageSquareText, Waves } from "lucide-react
 import type { Metadata } from "next";
 import { useFormatter, useTranslations } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { use } from "react";
+import { use, ViewTransition } from "react";
 import { labTests, packages, separatePrice, sports } from "@jakamarinko/types";
 import { HeroTitle } from "@/components/brand/hero-title";
+import { HeroTrace } from "@/components/brand/hero-trace";
 import { LactateCurve } from "@/components/brand/lactate-curve";
 import { PhotoFrame } from "@/components/brand/photo-frame";
 import { RaceBib } from "@/components/brand/race-bib";
@@ -92,8 +93,9 @@ export default function Home({ params }: Props) {
 
       <Section
         reveal={false}
-        className="grid items-center gap-12 pt-8 pb-16 md:pt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:gap-16 lg:pt-20 lg:pb-24"
+        className="relative isolate grid items-center gap-12 pt-8 pb-16 md:pt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:gap-16 lg:pt-20 lg:pb-24"
       >
+        <HeroTrace />
         <div className="hero-screen flex flex-col gap-6 md:gap-7">
           <p className="flex items-center gap-2 font-mono text-xs tracking-wider text-muted-foreground uppercase motion-safe:animate-rise">
             <span aria-hidden className="size-1.5 rounded-full bg-signal" />
@@ -104,7 +106,7 @@ export default function Home({ params }: Props) {
             {t("hero.subtitle", { price: price(lactate.priceCents) })}
           </p>
           <div className="flex flex-col gap-3 motion-safe:animate-rise motion-safe:[animation-delay:160ms] sm:flex-row">
-            <Button asChild size="lg" data-cta="primary">
+            <Button asChild size="lg" data-cta="primary" data-magnetic>
               <Link href={bookingHref("lactate-profile")}>
                 {t("hero.primaryCta")}
                 <ArrowRight aria-hidden />
@@ -189,6 +191,9 @@ export default function Home({ params }: Props) {
       <Section className="flex flex-col gap-12">
         <SectionHeading title={t("offers.title")} />
         <div className="grid gap-6 md:grid-cols-2">
+          {/* "Lab tests" opens into the lab page's hero card, "Coaching" into its hero photo (shared View Transition
+              elements, only when that card's own link is followed). */}
+          <ViewTransition name="lab-hero" share={{ "open-lab": "morph", default: "none" }} default="none">
           <article data-reveal-item className="lift flex flex-col overflow-hidden rounded-2xl border bg-card shadow-sm">
             <div aria-hidden className="zone-strip h-1.5" />
             <div className="flex flex-1 flex-col gap-4 p-6 md:p-8">
@@ -203,7 +208,7 @@ export default function Home({ params }: Props) {
               </ul>
               <div className="mt-auto pt-4">
                 <Button asChild variant="outline" className="w-full sm:w-auto" data-cta="secondary">
-                  <Link href="/lab">
+                  <Link href="/lab" transitionTypes={["open-lab"]}>
                     {t("offers.lab.cta")}
                     <ArrowRight aria-hidden />
                   </Link>
@@ -211,7 +216,9 @@ export default function Home({ params }: Props) {
               </div>
             </div>
           </article>
+          </ViewTransition>
           <article data-reveal-item style={{ "--i": 1 } as React.CSSProperties} className="lift flex flex-col overflow-hidden rounded-2xl border bg-card shadow-sm">
+            <ViewTransition name="coaching-hero" share={{ "open-coaching": "morph", default: "none" }} default="none">
             <PhotoFrame
               src={photos.trail}
               alt={site("photos.trail.alt")}
@@ -220,13 +227,14 @@ export default function Home({ params }: Props) {
               sizes="(min-width: 768px) 34rem, calc(100vw - 2rem)"
               flush
             />
+            </ViewTransition>
             <div className="flex flex-1 flex-col gap-4 p-6 md:p-8">
               <p className="font-mono text-xs tracking-wider text-muted-foreground uppercase">{t("offers.coaching.price", { price: price(cheapestPackage) })}</p>
               <h3 className="font-heading text-2xl font-bold font-stretch-expanded md:text-3xl">{t("offers.coaching.title")}</h3>
               <p className="text-muted-foreground">{t("offers.coaching.text")}</p>
               <div className="mt-auto pt-4">
                 <Button asChild variant="outline" className="w-full sm:w-auto" data-cta="secondary">
-                  <Link href="/coaching">
+                  <Link href="/coaching" transitionTypes={["open-coaching"]}>
                     {t("offers.coaching.cta")}
                     <ArrowRight aria-hidden />
                   </Link>

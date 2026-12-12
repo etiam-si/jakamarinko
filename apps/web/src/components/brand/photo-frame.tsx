@@ -54,6 +54,8 @@ export function PhotoFrame({
         <div
           className={cn("relative isolate overflow-hidden bg-muted", !flush && "rounded-2xl", !flush && (depth ? "shadow-xl" : "shadow-md"), aspects[aspect as keyof typeof aspects] ?? aspect)}
         >
+          {/* A little taller than the frame, so it can drift slower than the page (globals.css, [data-parallax]). */}
+          <div data-parallax className="absolute">
           <Image
             src={src}
             alt={alt}
@@ -69,6 +71,7 @@ export function PhotoFrame({
             )}
             style={{ objectPosition: position }}
           />
+          </div>
           {tinted && (
             <div
               aria-hidden

@@ -11,15 +11,25 @@ const bands = [
 
 // What a lactate profile looks like: flat, then bending up past the two thresholds, over the five zones. An
 // illustration with no numbers on it, not anyone's result. The curve draws itself in when it comes into view
-// (globals.css, .draw-path). `labels`: the axis names, when the drawing stands alone.
+// (globals.css, .draw-path); the zone bands rise first and the threshold dots land last. `labels`: the axis names, when the drawing stands alone.
 export function LactateCurve({ labels, className }: { labels?: { x: string; y: string }; className?: string }) {
   return (
     <figure aria-hidden className={cn("flex flex-col gap-2", className)}>
       <div className="flex gap-2">
         {labels && <span className="font-mono text-xs text-muted-foreground [writing-mode:vertical-rl] rotate-180">{labels.y}</span>}
         <svg viewBox="0 0 320 180" className="w-full overflow-visible">
-          {bands.map((band) => (
-            <rect key={band.x} x={band.x} y={0} width={band.w} height={168} fill={band.zone} opacity={0.22} />
+          {bands.map((band, i) => (
+            <rect
+              key={band.x}
+              x={band.x}
+              y={0}
+              width={band.w}
+              height={168}
+              fill={band.zone}
+              opacity={0.22}
+              className="chart-band"
+              style={{ "--i": i } as React.CSSProperties}
+            />
           ))}
           {bands.map((band, i) => (
             <text key={band.x} x={band.x + 8} y={20} className="fill-muted-foreground font-mono" fontSize={12}>
@@ -36,8 +46,8 @@ export function LactateCurve({ labels, className }: { labels?: { x: string; y: s
             pathLength={1}
             strokeDasharray={1}
           />
-          <circle cx={164} cy={136} r={5} className="fill-card stroke-foreground" strokeWidth={2.5} />
-          <circle cx={262} cy={76} r={6} className="fill-signal stroke-card" strokeWidth={2.5} />
+          <circle cx={164} cy={136} r={5} className="chart-dot fill-card stroke-foreground" strokeWidth={2.5} />
+          <circle cx={262} cy={76} r={6} className="chart-dot fill-signal stroke-card" strokeWidth={2.5} style={{ "--i": 1 } as React.CSSProperties} />
           <text x={164} y={122} textAnchor="middle" className="fill-foreground font-mono font-medium" fontSize={12}>
             LT1
           </text>
