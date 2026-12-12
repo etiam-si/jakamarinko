@@ -72,6 +72,9 @@ test.describe("motion", () => {
     await ready;
     const link = page.locator('main a[href="/en/lab"][data-cta="secondary"]').first();
     await link.scrollIntoViewIfNeeded();
+    // A prefetch can come in several requests (route tree, then segments). The pair only forms if the whole lab page is
+    // in the cache, so the click waits until the network has gone quiet.
+    await page.waitForLoadState("networkidle");
     await link.click();
     await expect(page).toHaveURL(/\/en\/lab$/);
     await expect.poll(() => groups(page)).toContain("::view-transition-group(lab-hero)");
@@ -140,6 +143,8 @@ test.describe("reduced motion", () => {
       const { context, page } = await open(browser, baseURL!, width, "reduce");
       for (const path of ["/en", "/en/lab", "/en/coaching"]) {
         await page.goto(path, { waitUntil: "load" });
+        // Also after the work deferred until load (html[data-loaded]), e.g. the hero trace.
+        await expect(page.locator("html")).toHaveAttribute("data-loaded", "true");
         await page.waitForTimeout(500);
         expect(await running(page), path).toBe(0);
         expect(await page.locator("main [data-reveal-item]").first().evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
