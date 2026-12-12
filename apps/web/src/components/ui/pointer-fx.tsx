@@ -1,12 +1,14 @@
 "use client"
 
 import { useEffect } from "react"
+import { afterLoad } from "@/lib/after-load"
 
 const MAX = 6
 
 // Mouse-only touches, one delegated listener for the whole site. Cards with `lift` get a soft light that follows the
 // pointer (--mx/--my, drawn in globals.css). Elements with [data-magnetic] lean up to 6 px towards the pointer while
-// it is over them and settle back when it leaves. Nothing on touch screens or with reduced motion.
+// it is over them and settle back when it leaves. Nothing on touch screens or with reduced motion, and nothing
+// before the page has loaded.
 export function PointerFx() {
   useEffect(() => {
     if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return
@@ -33,13 +35,16 @@ export function PointerFx() {
       const dy = ((event.clientY - box.top) / box.height - 0.5) * 2
       next.style.translate = `${(dx * MAX).toFixed(1)}px ${(dy * MAX * 0.6).toFixed(1)}px`
     }
-    document.addEventListener("pointermove", onMove, { passive: true })
-    document.addEventListener("pointerleave", release)
-    return () => {
-      document.removeEventListener("pointermove", onMove)
-      document.removeEventListener("pointerleave", release)
-      release()
-    }
+    // Listens only once the page has loaded and the browser is idle.
+    return afterLoad(() => {
+      document.addEventListener("pointermove", onMove, { passive: true })
+      document.addEventListener("pointerleave", release)
+      return () => {
+        document.removeEventListener("pointermove", onMove)
+        document.removeEventListener("pointerleave", release)
+        release()
+      }
+    })
   }, [])
   return null
 }

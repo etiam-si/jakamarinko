@@ -198,13 +198,14 @@ platform features only: CSS, the View Transitions API and scroll-driven animatio
   - photos drift slower than the page inside their frame (`data-parallax`, ±6 %);
   - a hairline under the scrolled header fills as you read down the page (`data-scroll-progress`).
   Sections themselves stay triggered: a whole section scrubbed to the scroll position reads worse.
-- **Hero trace** (`components/brand/hero-trace.tsx`, home): one thin lactate line draws itself under the hero, the
-  soft area under it fades up; on a desktop a signal dot rides the line under the pointer, like a chart cursor.
+- **Hero trace** (`components/brand/hero-trace.tsx`, home): once the page has loaded and the browser is idle
+  (`lib/after-load.ts`), one thin lactate line draws itself under the hero and the soft area under it fades up; on a desktop a signal dot rides the line under the pointer, like a chart cursor.
 - **Count-ups:** `StatBlock` values that are plain integers count up once, over 1.1 s (`components/ui/count-up.tsx`).
   The server renders the final number; "5th" or "U20" stay as they are.
 - **Hover has a touch twin:** `lift` hovers only with a fine pointer (rise, deeper shadow, a soft light that follows
   the pointer) and presses on `:active`; the primary button sweeps a band of light once on hover; the hero's primary
-  CTA leans up to 6 px towards the pointer (`data-magnetic`, `components/ui/pointer-fx.tsx`); tinted photos warm to
+  CTA leans up to 6 px towards the pointer (`data-magnetic`, `components/ui/pointer-fx.tsx`; pointer listeners attach
+  only after load); tinted photos warm to
   natural colour on hover only; nothing is reachable by hover alone.
 - **Disclosures:** every native `<details>` (FAQ, "What you get") slides open where the browser can animate to auto
   height, and its content fades up. **Focus rings** close in from a wider offset instead of just appearing.

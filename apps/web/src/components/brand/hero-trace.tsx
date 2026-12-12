@@ -1,14 +1,15 @@
 "use client"
 
 import { useEffect, useRef } from "react"
+import { afterLoad } from "@/lib/after-load"
 
 // A lactate trace: flat through the easy zones, bending up past the thresholds.
 const D = "M 0 132 C 180 131, 340 129, 480 124 S 700 110, 800 96 S 960 60, 1040 34 S 1140 8, 1200 2"
 const SAMPLES = 120
 
-// The home hero's living background: one thin lactate line that draws itself in under the hero, with a soft area
-// below it. On a desktop a dot rides the line under the pointer, like a chart cursor. Decoration only (aria-hidden),
-// behind the text, never moving with reduced motion. The parent must be `relative`.
+// The home hero's living background: one thin lactate line that draws itself in under the hero once the page has
+// loaded, with a soft area below it. On a desktop a dot rides the line under the pointer, like a chart cursor.
+// Decoration only (aria-hidden), behind the text, never moving with reduced motion. The parent must be `relative`.
 export function HeroTrace() {
   const box = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -17,17 +18,24 @@ export function HeroTrace() {
     const cursor = el?.querySelector<HTMLElement>("[data-cursor]")
     const area = el?.parentElement
     if (!el || !path || !cursor || !area) return
-    if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return
-    // The line's height at each x, sampled once.
-    const length = path.getTotalLength()
-    const points = Array.from({ length: SAMPLES + 1 }, (_, i) => path.getPointAtLength((i / SAMPLES) * length))
+    // The line draws in only after load, so its frames never compete with the page's first work (globals.css).
+    const play = afterLoad(() => {
+      el.dataset.play = "true"
+    })
+    if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return play
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return play
+    // The line's height at each x, sampled on the first move (nothing runs at load).
+    let points: DOMPoint[] | null = null
     let frame = 0
     const onMove = (event: PointerEvent) => {
       cancelAnimationFrame(frame)
       frame = requestAnimationFrame(() => {
         const box = el.getBoundingClientRect()
         const x = ((event.clientX - box.left) / box.width) * 1200
+        if (!points) {
+          const length = path.getTotalLength()
+          points = Array.from({ length: SAMPLES + 1 }, (_, i) => path.getPointAtLength((i / SAMPLES) * length))
+        }
         const point = points.reduce((best, p) => (Math.abs(p.x - x) < Math.abs(best.x - x) ? p : best))
         cursor.style.left = `${((point.x / 1200) * 100).toFixed(2)}%`
         cursor.style.top = `${((point.y / 140) * 100).toFixed(2)}%`
@@ -38,12 +46,19 @@ export function HeroTrace() {
       cancelAnimationFrame(frame)
       cursor.dataset.on = "false"
     }
-    area.addEventListener("pointermove", onMove, { passive: true })
-    area.addEventListener("pointerleave", onLeave)
+    // Listens only once the page has loaded and the browser is idle.
+    const listen = afterLoad(() => {
+      area.addEventListener("pointermove", onMove, { passive: true })
+      area.addEventListener("pointerleave", onLeave)
+      return () => {
+        cancelAnimationFrame(frame)
+        area.removeEventListener("pointermove", onMove)
+        area.removeEventListener("pointerleave", onLeave)
+      }
+    })
     return () => {
-      cancelAnimationFrame(frame)
-      area.removeEventListener("pointermove", onMove)
-      area.removeEventListener("pointerleave", onLeave)
+      play()
+      listen()
     }
   }, [])
   return (

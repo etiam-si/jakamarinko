@@ -18,27 +18,44 @@ async function open(browser: Browser, baseURL: string, width: number, motion: "r
   });
   await context.addCookies([consentCookie(baseURL)]);
   const page = await context.newPage();
-  // Counts the View Transitions the page starts (React calls document.startViewTransition on a navigation).
+  // Counts the View Transitions the page starts (React calls document.startViewTransition on a navigation), and once
+  // each one's pseudo-elements exist (`ready`), records which groups it animates.
   await page.addInitScript(() => {
-    const w = window as unknown as { __vt: number };
+    const w = window as unknown as { __vt: number; __vtGroups: string[] };
     w.__vt = 0;
+    w.__vtGroups = [];
     const start = document.startViewTransition?.bind(document);
     if (!start) return;
     document.startViewTransition = ((arg: Parameters<typeof start>[0]) => {
       w.__vt++;
-      return start(arg);
+      const transition = start(arg);
+      void transition.ready.then(() => {
+        for (const a of document.getAnimations()) {
+          const pseudo = (a.effect as KeyframeEffect | null)?.pseudoElement;
+          if (pseudo?.startsWith("::view-transition-group")) w.__vtGroups.push(pseudo);
+        }
+      }, () => {});
+      return transition;
     }) as typeof document.startViewTransition;
   });
   return { context, page };
 }
 
 const transitions = (page: Page) => page.evaluate(() => (window as unknown as { __vt: number }).__vt);
+const groups = (page: Page) => page.evaluate(() => (window as unknown as { __vtGroups: string[] }).__vtGroups);
+// A client-side navigation (and so a View Transition, and a morph that needs the new page in the same commit) only
+// happens once the page has hydrated and the target is prefetched. Link prefetches only after hydration, so the
+// finished prefetch of `pathname` proves both. Call before goto: the header's links prefetch right after load.
+const prefetched = (page: Page, pathname: string) =>
+  page.waitForResponse((r) => new URL(r.url()).pathname === pathname && !!r.request().headers()["rsc"], { timeout: 20_000 });
 const running = (page: Page) => page.evaluate(() => document.getAnimations().filter((a) => a.playState === "running").length);
 
 test.describe("motion", () => {
   test("page transition: a nav click runs a View Transition, the header stays its own layer, the nav line moves", async ({ browser, baseURL }) => {
     const { context, page } = await open(browser, baseURL!, 1440, "no-preference");
+    const ready = prefetched(page, "/en/coaching");
     await page.goto("/en/lab");
+    await ready;
     await expect(page.locator("header nav [aria-current=page] [data-nav-current]")).toHaveCount(1);
     expect(await page.locator("header[data-scrolled]").evaluate((el) => getComputedStyle(el).viewTransitionName)).toBe("site-header");
     await page.locator("header nav").getByRole("link", { name: "Coaching" }).click();
@@ -50,30 +67,14 @@ test.describe("motion", () => {
 
   test("home card opens into its page with a shared-element morph", async ({ browser, baseURL }) => {
     const { context, page } = await open(browser, baseURL!, 1440, "no-preference");
+    const ready = prefetched(page, "/en/lab");
     await page.goto("/en");
+    await ready;
     const link = page.locator('main a[href="/en/lab"][data-cta="secondary"]').first();
     await link.scrollIntoViewIfNeeded();
-    // Catch the morph's pseudo-element while it runs.
-    const named = page.evaluate(
-      () =>
-        new Promise<string[]>((resolve) => {
-          const seen = new Set<string>();
-          const poll = () => {
-            for (const a of document.getAnimations()) {
-              const pseudo = (a.effect as KeyframeEffect | null)?.pseudoElement;
-              if (pseudo?.startsWith("::view-transition-group")) seen.add(pseudo);
-            }
-          };
-          const id = setInterval(poll, 16);
-          setTimeout(() => {
-            clearInterval(id);
-            resolve([...seen]);
-          }, 1500);
-        }),
-    );
     await link.click();
     await expect(page).toHaveURL(/\/en\/lab$/);
-    expect((await named).some((p) => p.includes("lab-hero"))).toBe(true);
+    await expect.poll(() => groups(page)).toContain("::view-transition-group(lab-hero)");
     await context.close();
   });
 
@@ -82,7 +83,9 @@ test.describe("motion", () => {
     await page.goto("/en");
     const trace = page.locator("[data-hero-trace] path.hero-trace-line");
     await expect(trace).toHaveCount(1);
-    expect(await trace.evaluate((el) => el.getAnimations().length)).toBeGreaterThan(0);
+    // It draws once the page has loaded and the browser is idle, never during the first work.
+    await expect(page.locator("[data-hero-trace]")).toHaveAttribute("data-play", "true");
+    expect(await trace.evaluate((el) => getComputedStyle(el).animationName)).toBe("draw");
     const supported = await page.evaluate(() => CSS.supports("animation-timeline: view()"));
     expect(supported, "Chromium has scroll-driven animations").toBe(true);
     const item = page.locator("main [data-reveal-item]").first();
@@ -100,9 +103,14 @@ test.describe("motion", () => {
     await page.goto("/en");
     const cta = page.locator('main [data-cta="primary"]');
     const box = (await cta.boundingBox())!;
-    await page.mouse.move(box.x + box.width - 4, box.y + box.height / 2);
-    await page.mouse.move(box.x + box.width - 2, box.y + box.height / 2);
-    await expect.poll(() => cta.evaluate((el) => el.style.translate)).not.toBe("");
+    // The listeners attach after hydration (and after load): keep moving until they answer.
+    let nudge = 0;
+    await expect
+      .poll(async () => {
+        await page.mouse.move(box.x + box.width - 4 - (nudge++ % 2), box.y + box.height / 2);
+        return cta.evaluate((el) => el.style.translate);
+      })
+      .not.toBe("");
     await expect(page.locator("[data-hero-trace] [data-cursor]")).toHaveAttribute("data-on", "true");
     await page.mouse.move(5, 5);
     await expect.poll(() => cta.evaluate((el) => el.style.translate)).toBe("");
@@ -115,8 +123,13 @@ test.describe("motion", () => {
     const card = page.locator('[data-card="test"].lift').first();
     await card.scrollIntoViewIfNeeded();
     const box = (await card.boundingBox())!;
-    await page.mouse.move(box.x + 40, box.y + 30);
-    await expect.poll(() => card.evaluate((el) => el.style.getPropertyValue("--mx"))).toBe("40px");
+    let nudge = 0;
+    await expect
+      .poll(async () => {
+        await page.mouse.move(box.x + 40 + (nudge++ % 2) * 0.01, box.y + 30);
+        return card.evaluate((el) => el.style.getPropertyValue("--mx"));
+      })
+      .toMatch(/^40(\.\d+)?px$/);
     await context.close();
   });
 });
