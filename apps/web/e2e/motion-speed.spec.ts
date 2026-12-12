@@ -48,6 +48,14 @@ const groups = (page: Page) => page.evaluate(() => (window as unknown as { __vtG
 // finished prefetch of `pathname` proves both. Call before goto: the header's links prefetch right after load.
 const prefetched = (page: Page, pathname: string) =>
   page.waitForResponse((r) => new URL(r.url()).pathname === pathname && !!r.request().headers()["rsc"], { timeout: 20_000 });
+// Running animations that take real time (reduced motion turns every CSS one into a 0.01 ms jump to its end).
+const longAnimations = (page: Page) =>
+  page.evaluate(() =>
+    document
+      .getAnimations()
+      .filter((a) => a.playState === "running" && Number(a.effect?.getComputedTiming().duration ?? 0) > 1)
+      .map((a) => (a as CSSAnimation).animationName ?? String(a.effect?.getComputedTiming().duration)),
+  );
 const running = (page: Page) => page.evaluate(() => document.getAnimations().filter((a) => a.playState === "running").length);
 
 test.describe("motion", () => {
@@ -159,8 +167,11 @@ test.describe("reduced motion", () => {
         await page.goto("/en/lab");
         await page.locator("header nav").getByRole("link", { name: "Coaching" }).click();
         await expect(page).toHaveURL(/\/en\/coaching$/);
-        await page.waitForTimeout(300);
-        expect(await running(page)).toBe(0);
+        await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+        // No animation with real duration ever starts: everything left is a 0.01 ms end-state jump.
+        expect(await longAnimations(page)).toEqual([]);
+        // And those are gone within the next frames (a loaded machine can catch one mid-frame).
+        await expect.poll(() => running(page), { timeout: 1000 }).toBe(0);
         expect(await page.locator('main [data-cta="primary"]').evaluate((el) => el.style.translate)).toBe("");
       }
       await context.close();
