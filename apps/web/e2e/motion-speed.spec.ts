@@ -1,0 +1,205 @@
+import { type Browser, expect, type Page, test } from "@playwright/test";
+import { serializeConsent } from "../src/lib/consent";
+
+// T21 (docs/plan/tasks/T21-motion-speed.md): page transitions, scroll-driven motion, the living hero,
+// micro-interactions, reduced motion and no layout shift from any of it.
+
+const consentCookie = (baseURL: string) => ({
+  name: "jm_consent",
+  value: encodeURIComponent(serializeConsent({ analytics: false, marketing: false })),
+  url: baseURL,
+});
+
+async function open(browser: Browser, baseURL: string, width: number, motion: "reduce" | "no-preference") {
+  const context = await browser.newContext({
+    baseURL,
+    viewport: { width, height: width < 700 ? 844 : 900 },
+    reducedMotion: motion,
+  });
+  await context.addCookies([consentCookie(baseURL)]);
+  const page = await context.newPage();
+  // Counts the View Transitions the page starts (React calls document.startViewTransition on a navigation).
+  await page.addInitScript(() => {
+    const w = window as unknown as { __vt: number };
+    w.__vt = 0;
+    const start = document.startViewTransition?.bind(document);
+    if (!start) return;
+    document.startViewTransition = ((arg: Parameters<typeof start>[0]) => {
+      w.__vt++;
+      return start(arg);
+    }) as typeof document.startViewTransition;
+  });
+  return { context, page };
+}
+
+const transitions = (page: Page) => page.evaluate(() => (window as unknown as { __vt: number }).__vt);
+const running = (page: Page) => page.evaluate(() => document.getAnimations().filter((a) => a.playState === "running").length);
+
+test.describe("motion", () => {
+  test("page transition: a nav click runs a View Transition, the header stays its own layer, the nav line moves", async ({ browser, baseURL }) => {
+    const { context, page } = await open(browser, baseURL!, 1440, "no-preference");
+    await page.goto("/en/lab");
+    await expect(page.locator("header nav [aria-current=page] [data-nav-current]")).toHaveCount(1);
+    expect(await page.locator("header[data-scrolled]").evaluate((el) => getComputedStyle(el).viewTransitionName)).toBe("site-header");
+    await page.locator("header nav").getByRole("link", { name: "Coaching" }).click();
+    await expect(page).toHaveURL(/\/en\/coaching$/);
+    expect(await transitions(page)).toBeGreaterThanOrEqual(1);
+    await expect(page.locator('header nav a[href="/en/coaching"] [data-nav-current]')).toHaveCount(1);
+    await context.close();
+  });
+
+  test("home card opens into its page with a shared-element morph", async ({ browser, baseURL }) => {
+    const { context, page } = await open(browser, baseURL!, 1440, "no-preference");
+    await page.goto("/en");
+    const link = page.locator('main a[href="/en/lab"][data-cta="secondary"]').first();
+    await link.scrollIntoViewIfNeeded();
+    // Catch the morph's pseudo-element while it runs.
+    const named = page.evaluate(
+      () =>
+        new Promise<string[]>((resolve) => {
+          const seen = new Set<string>();
+          const poll = () => {
+            for (const a of document.getAnimations()) {
+              const pseudo = (a.effect as KeyframeEffect | null)?.pseudoElement;
+              if (pseudo?.startsWith("::view-transition-group")) seen.add(pseudo);
+            }
+          };
+          const id = setInterval(poll, 16);
+          setTimeout(() => {
+            clearInterval(id);
+            resolve([...seen]);
+          }, 1500);
+        }),
+    );
+    await link.click();
+    await expect(page).toHaveURL(/\/en\/lab$/);
+    expect((await named).some((p) => p.includes("lab-hero"))).toBe(true);
+    await context.close();
+  });
+
+  test("hero trace draws in, cards and lists use scroll-driven reveals, the header shows reading progress", async ({ browser, baseURL }) => {
+    const { context, page } = await open(browser, baseURL!, 1440, "no-preference");
+    await page.goto("/en");
+    const trace = page.locator("[data-hero-trace] path.hero-trace-line");
+    await expect(trace).toHaveCount(1);
+    expect(await trace.evaluate((el) => el.getAnimations().length)).toBeGreaterThan(0);
+    const supported = await page.evaluate(() => CSS.supports("animation-timeline: view()"));
+    expect(supported, "Chromium has scroll-driven animations").toBe(true);
+    const item = page.locator("main [data-reveal-item]").first();
+    expect(await item.evaluate((el) => getComputedStyle(el).animationName)).toBe("item-in");
+    expect(await page.locator("[data-parallax]").first().evaluate((el) => getComputedStyle(el).animationName)).toBe("parallax");
+    expect(await page.locator("[data-scroll-progress]").evaluate((el) => getComputedStyle(el).animationName)).toBe("progress");
+    // Scrolled into view, an item ends fully in place.
+    await item.evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await expect.poll(() => item.evaluate((el) => Number(getComputedStyle(el).opacity))).toBe(1);
+    await context.close();
+  });
+
+  test("hero trace follows the pointer on desktop; the hero CTA leans towards it", async ({ browser, baseURL }) => {
+    const { context, page } = await open(browser, baseURL!, 1440, "no-preference");
+    await page.goto("/en");
+    const cta = page.locator('main [data-cta="primary"]');
+    const box = (await cta.boundingBox())!;
+    await page.mouse.move(box.x + box.width - 4, box.y + box.height / 2);
+    await page.mouse.move(box.x + box.width - 2, box.y + box.height / 2);
+    await expect.poll(() => cta.evaluate((el) => el.style.translate)).not.toBe("");
+    await expect(page.locator("[data-hero-trace] [data-cursor]")).toHaveAttribute("data-on", "true");
+    await page.mouse.move(5, 5);
+    await expect.poll(() => cta.evaluate((el) => el.style.translate)).toBe("");
+    await context.close();
+  });
+
+  test("hovering a lift card moves its light to the pointer", async ({ browser, baseURL }) => {
+    const { context, page } = await open(browser, baseURL!, 1440, "no-preference");
+    await page.goto("/en/lab");
+    const card = page.locator('[data-card="test"].lift').first();
+    await card.scrollIntoViewIfNeeded();
+    const box = (await card.boundingBox())!;
+    await page.mouse.move(box.x + 40, box.y + 30);
+    await expect.poll(() => card.evaluate((el) => el.style.getPropertyValue("--mx"))).toBe("40px");
+    await context.close();
+  });
+});
+
+test.describe("reduced motion", () => {
+  for (const width of [390, 1440]) {
+    test(`reduced motion at ${width} px: nothing runs, no scroll-driven animation, a navigation swaps instantly`, async ({ browser, baseURL }) => {
+      const { context, page } = await open(browser, baseURL!, width, "reduce");
+      for (const path of ["/en", "/en/lab", "/en/coaching"]) {
+        await page.goto(path, { waitUntil: "load" });
+        await page.waitForTimeout(500);
+        expect(await running(page), path).toBe(0);
+        expect(await page.locator("main [data-reveal-item]").first().evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
+        for (const el of await page.locator("[data-parallax]").all()) expect(await el.evaluate((e) => getComputedStyle(e).animationName)).toBe("none");
+        // A scroll and a hover start nothing either.
+        await page.mouse.move(width / 2, 300);
+        await page.evaluate(() => window.scrollTo(0, 1200));
+        await page.waitForTimeout(500);
+        expect(await running(page), `${path} after scrolling`).toBe(0);
+      }
+      if (width === 1440) {
+        await page.goto("/en/lab");
+        await page.locator("header nav").getByRole("link", { name: "Coaching" }).click();
+        await expect(page).toHaveURL(/\/en\/coaching$/);
+        await page.waitForTimeout(300);
+        expect(await running(page)).toBe(0);
+        expect(await page.locator('main [data-cta="primary"]').evaluate((el) => el.style.translate)).toBe("");
+      }
+      await context.close();
+    });
+  }
+
+  test("keyboard focus is still visible with and without motion", async ({ browser, baseURL }) => {
+    for (const motion of ["reduce", "no-preference"] as const) {
+      const { context, page } = await open(browser, baseURL!, 1440, motion);
+      await page.goto("/en");
+      await page.keyboard.press("Tab");
+      await page.keyboard.press("Tab");
+      await page.waitForTimeout(400);
+      const outline = await page.evaluate(() => {
+        const el = document.activeElement as HTMLElement;
+        const style = getComputedStyle(el);
+        return { width: style.outlineWidth, style: style.outlineStyle, shadow: style.boxShadow };
+      });
+      expect(outline.style !== "none" || outline.shadow !== "none", motion).toBe(true);
+      await context.close();
+    }
+  });
+});
+
+test.describe("speed", () => {
+  test("no layout shift from the motion on home at 390 and 1440 px (scrolling included)", async ({ browser, baseURL }) => {
+    for (const width of [390, 1440]) {
+      const { context, page } = await open(browser, baseURL!, width, "no-preference");
+      await page.addInitScript(() => {
+        const w = window as unknown as { __cls: number };
+        w.__cls = 0;
+        new PerformanceObserver((list) => {
+          for (const entry of list.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean })[]) {
+            if (!entry.hadRecentInput) w.__cls += entry.value;
+          }
+        }).observe({ type: "layout-shift", buffered: true });
+      });
+      await page.goto("/en", { waitUntil: "load" });
+      await page.waitForTimeout(1500);
+      await page.evaluate(async () => {
+        for (let y = 0; y < 3000; y += 300) {
+          window.scrollTo(0, y);
+          await new Promise((r) => setTimeout(r, 60));
+        }
+      });
+      const cls = await page.evaluate(() => (window as unknown as { __cls: number }).__cls);
+      expect(cls, `${width} px`).toBeLessThanOrEqual(0.02);
+      await context.close();
+    }
+  });
+
+  test("photos are served as AVIF and public files carry long cache headers", async ({ request, page }) => {
+    await page.goto("/en");
+    const src = await page.locator("main img").first().evaluate((img: HTMLImageElement) => img.currentSrc);
+    const image = await request.get(src, { headers: { Accept: "image/avif,image/webp,*/*" } });
+    expect(image.headers()["content-type"]).toBe("image/avif");
+    const logo = await request.get("/brand/icon.svg");
+    expect(logo.headers()["cache-control"]).toContain("max-age=86400");
+  });
+});

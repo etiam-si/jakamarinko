@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 // The frame of the site header. Fixed, with a spacer of its full height in the flow, so its scroll states never move
-// the page. Scrolled: translucent with a blur, a hairline and 8 px shorter. On phones it slides away while you read
+// the page. Scrolled: translucent with a blur, a hairline and 8 px shorter, with a hairline that fills as you read. Its own View Transition layer, so it stays still while pages change. On phones it slides away while you read
 // down and comes back as soon as you scroll up (never while something in it has focus).
 export function HeaderBar({ children }: { children: React.ReactNode }) {
   const [scrolled, setScrolled] = useState(false);
@@ -41,11 +41,18 @@ export function HeaderBar({ children }: { children: React.ReactNode }) {
         ref={header}
         data-scrolled={scrolled}
         data-hidden={hidden}
+        style={{ viewTransitionName: "site-header" }}
         className="group/header fixed inset-x-0 top-0 z-40 border-b border-transparent pt-[env(safe-area-inset-top)] transition-[background-color,border-color,box-shadow,translate] duration-300 ease-out data-[scrolled=true]:border-border/70 data-[scrolled=true]:bg-background/75 data-[scrolled=true]:shadow-[0_8px_24px_-16px_rgb(18_26_24/0.18)] data-[scrolled=true]:backdrop-blur-xl data-[scrolled=true]:backdrop-saturate-150 motion-reduce:transition-none max-lg:data-[hidden=true]:-translate-y-full"
       >
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 transition-[height] duration-300 ease-out group-data-[scrolled=true]/header:h-14 motion-reduce:transition-none md:px-8">
           {children}
         </div>
+        {/* How far down the page you are (globals.css, scroll-driven; only once scrolled). */}
+        <div
+          aria-hidden
+          data-scroll-progress
+          className="absolute inset-x-0 bottom-0 h-0.5 bg-linear-to-r from-primary to-signal opacity-0 transition-opacity duration-300 group-data-[scrolled=true]/header:opacity-100"
+        />
       </header>
     </>
   );
