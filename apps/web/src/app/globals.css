@@ -304,19 +304,19 @@
   35% { filter: blur(4px); }
 }
 
-/* Hero trace (components/brand/hero-trace.tsx): once the page has loaded (data-play), the line draws itself in, then
-   the soft area under it fades up. The pointer's dot fades in and out. */
+/* Hero trace (components/brand/hero-trace.tsx): once the page has loaded (html[data-loaded], set by PointerFx), the
+   line draws itself in, then the soft area under it fades up. The pointer's dot fades in and out. */
 .hero-trace-line {
   stroke-dashoffset: 1;
 }
 .hero-trace-area {
   opacity: 0;
 }
-[data-play] .hero-trace-line {
+[data-loaded] .hero-trace-line {
   stroke-dashoffset: 0;
   animation: draw 2200ms var(--ease-out-quart) both;
 }
-[data-play] .hero-trace-area {
+[data-loaded] .hero-trace-area {
   opacity: 1;
   animation: fade-up 1200ms var(--ease-out-quart) 850ms both;
 }

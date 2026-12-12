@@ -84,7 +84,7 @@ test.describe("motion", () => {
     const trace = page.locator("[data-hero-trace] path.hero-trace-line");
     await expect(trace).toHaveCount(1);
     // It draws once the page has loaded and the browser is idle, never during the first work.
-    await expect(page.locator("[data-hero-trace]")).toHaveAttribute("data-play", "true");
+    await expect(page.locator("html")).toHaveAttribute("data-loaded", "true");
     expect(await trace.evaluate((el) => getComputedStyle(el).animationName)).toBe("draw");
     const supported = await page.evaluate(() => CSS.supports("animation-timeline: view()"));
     expect(supported, "Chromium has scroll-driven animations").toBe(true);

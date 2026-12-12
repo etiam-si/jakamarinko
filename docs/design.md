@@ -199,7 +199,9 @@ platform features only: CSS, the View Transitions API and scroll-driven animatio
   - a hairline under the scrolled header fills as you read down the page (`data-scroll-progress`).
   Sections themselves stay triggered: a whole section scrubbed to the scroll position reads worse.
 - **Hero trace** (`components/brand/hero-trace.tsx`, home): once the page has loaded and the browser is idle
-  (`lib/after-load.ts`), one thin lactate line draws itself under the hero and the soft area under it fades up; on a desktop a signal dot rides the line under the pointer, like a chart cursor.
+  (`html[data-loaded]`, `lib/after-load.ts`), one thin lactate line draws itself under the hero and the soft area under
+  it fades up. It is server-rendered SVG; its pointer dot lives in `PointerFx`, so home has no script of its own (a
+  home-only chunk was prefetched on every page and cost the lab page's simulated LCP); on a desktop a signal dot rides the line under the pointer, like a chart cursor.
 - **Count-ups:** `StatBlock` values that are plain integers count up once, over 1.1 s (`components/ui/count-up.tsx`).
   The server renders the final number; "5th" or "U20" stay as they are.
 - **Hover has a touch twin:** `lift` hovers only with a fine pointer (rise, deeper shadow, a soft light that follows
