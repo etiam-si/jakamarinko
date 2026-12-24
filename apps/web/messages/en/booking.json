@@ -11,7 +11,9 @@
     "details": "Your details",
     "review": "Review",
     "progress": "Step {current} of {total}",
-    "progressNamed": "Step {current} of {total}: {name}"
+    "progressNamed": "Step {current} of {total}: {name}",
+    "next": "Next: {name}",
+    "last": "Last step. Nothing is booked until you confirm."
   },
   "back": "Back",
   "continue": "Continue",
@@ -34,7 +36,8 @@
       "anthropometry": "Height, body mass and body composition.",
       "performance": "VO₂max, lactate, fat use and body composition, explained.",
       "personal-training": "One-to-one training with Jaka on what you want to work on."
-    }
+    },
+    "showMore": "Show {count} more"
   },
   "time": {
     "heading": "Pick a date and time",
@@ -67,7 +70,8 @@
       "health": "Answer every health question.",
       "healthConsent": "Please agree to the processing of your health answers.",
       "terms": "Please accept the terms."
-    }
+    },
+    "healthNote": "Add a note about your health (optional)"
   },
   "health": {
     "heading": "Health questions",
@@ -99,7 +103,12 @@
     "payOnSite": "You pay on site, on the day.",
     "confirm": "Confirm booking",
     "confirming": "Booking…",
-    "bring": "What to bring and how to prepare"
+    "bring": "What to bring and how to prepare",
+    "after": "What happens after you book",
+    "afterConfirm": "Straight away: an email with your booking, a calendar invite and a link to change or cancel.",
+    "afterPrepare": "Then a short email on how to prepare for the test.",
+    "afterReminder": "The day before: a reminder.",
+    "afterDay": "On the day: come in your training clothes and shoes. The address is in the email."
   },
   "unavailable": {
     "title": "Booking isn't working right now",
@@ -145,5 +154,64 @@
     "bookAgain": "Book another time"
   },
   "heading": "Book your test",
-  "lead": "Pick a time. Free cancellation up to 24 hours before."
+  "lead": "About 2 minutes, no account needed. Free cancellation up to 24 hours before.",
+  "guide": {
+    "intro": "Not sure which test you need? Answer three quick questions and we'll suggest one.",
+    "private": "Your answers stay on this page.",
+    "seeAll": "I know what I want: show all",
+    "helpMe": "Not sure? Help me choose",
+    "suggested": "Suggested for you",
+    "continueWith": "Continue with {name}",
+    "questions": {
+      "sport": "What's your sport?",
+      "goal": "What do you want most?",
+      "level": "Your experience with lab tests"
+    },
+    "sport": {
+      "running": "Running",
+      "cycling": "Cycling",
+      "triathlon": "Triathlon",
+      "other": "Something else"
+    },
+    "goal": {
+      "zones": "Know how hard to train",
+      "faster": "Get faster",
+      "long": "Prepare for a long race",
+      "baseline": "Find out how fit I am",
+      "coach": "Train one-to-one with Jaka"
+    },
+    "level": {
+      "new": "This will be my first",
+      "tested": "I've done one before",
+      "retest": "Tested with you in the last 4 months"
+    },
+    "why": {
+      "lactate-profile": "Your two thresholds give you personal training zones. The best first test.",
+      "vo2max-lactate": "You know the basics: thresholds and VO₂max together give the most accurate zones.",
+      "runner": "Made for runners: your thresholds, how economically you run and your body composition, in one visit.",
+      "long-distance": "For long races: your thresholds plus how you burn fat and carbs, to plan your pace and fuelling.",
+      "fat-carb": "How you burn fat and carbs at each effort, to plan your fuelling.",
+      "vo2max": "A clear measure of your fitness to start from and to compare with later.",
+      "performance": "The full picture in one visit, when you want to know everything about your fitness.",
+      "lactate-retest": "You tested with us recently: see what your training changed and update your zones.",
+      "personal-training": "One-to-one training with Jaka on what you want to work on."
+    }
+  },
+  "about": {
+    "summary": "What happens, how long, how to prepare",
+    "what": "What happens",
+    "long": "How long",
+    "minutes": "About {count} minutes.",
+    "prepare": "How to prepare",
+    "get": "What you get",
+    "words": "Words explained",
+    "terms": {
+      "vo2max": "<b>VO₂max</b>: the most oxygen your body can use at full effort. The higher it is, the bigger your engine.",
+      "lactate": "<b>Lactate and thresholds (LT1, LT2)</b>: lactate builds up in your blood as effort rises. The point where it starts to rise (LT1) and the point where it climbs fast (LT2) are your two thresholds.",
+      "zones": "<b>Training zones</b>: heart rate or pace ranges, from easy to very hard, set from your own thresholds, so you know how hard each workout should be.",
+      "fatmax": "<b>FATmax</b>: the effort at which your body burns the most fat.",
+      "economy": "<b>Running economy</b>: how much energy you need at a given pace. Less is better.",
+      "anthropometry": "<b>Anthropometry</b>: body measurements: height, body mass and body composition."
+    }
+  }
 }

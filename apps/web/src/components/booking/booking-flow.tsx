@@ -11,6 +11,7 @@ import { useRouter } from "@/i18n/navigation";
 import { api } from "@/lib/api";
 import { track } from "@/lib/track";
 import { getAttribution } from "@/lib/utm";
+import type { About } from "./about-service";
 import { DetailsStep, type Details } from "./details-step";
 import { healthAnswers } from "./health";
 import { checkoutUrl } from "./payment/payment";
@@ -28,12 +29,12 @@ type Query = { service?: string; start?: string; coach?: string; step?: Step };
 export function BookingFlow({
   services,
   prefill,
-  preparation,
+  about,
 }: {
   services: Service[];
   prefill: { name: string; email: string } | null;
-  // How to prepare, per service id. From the catalog on the server, so the page does not ship the catalog.
-  preparation: Record<string, string[]>;
+  // What each service is and how to prepare, per service id.
+  about: Record<string, About>;
 }) {
   const t = useTranslations("booking");
   const locale = useLocale() as Locale;
@@ -210,6 +211,9 @@ export function BookingFlow({
         <h2 id="booking-step" ref={heading} tabIndex={-1} className="font-heading text-xl font-bold tracking-tight font-stretch-expanded outline-none md:text-2xl">
           {t(`${step}.heading`)}
         </h2>
+        <p className="-mt-3 text-sm text-muted-foreground">
+          {index < steps.length - 1 ? t("steps.next", { name: t(`steps.${steps[index + 1]!}`) }) : t("steps.last")}
+        </p>
 
         {notice === "slotTaken" && step === "time" && (
           <p role="alert" className="rounded-lg border border-warning/30 bg-warning/10 p-4 text-sm">
@@ -218,7 +222,16 @@ export function BookingFlow({
         )}
 
         {step === "service" && (
-          <ServiceStep services={services} initial={service?.id} onContinue={(id) => go("time", { service: id, start: undefined, coach: undefined })} />
+          <ServiceStep
+            services={services}
+            initial={service?.id}
+            about={about}
+            onContinue={(id, guided) => {
+              // Only which service was suggested and taken goes to the visit statistics, never the answers.
+              if (guided) window.umami?.track("booking_step", { step: "guide", service: id });
+              go("time", { service: id, start: undefined, coach: undefined });
+            }}
+          />
         )}
         {step === "time" && service && (
           <TimeStep
@@ -248,7 +261,7 @@ export function BookingFlow({
             service={service}
             slot={slot}
             details={details}
-            preparation={preparation[service.id] ?? []}
+            preparation={about[service.id]?.preparation ?? []}
             submitting={submitting}
             code={code}
             onCode={setCode}

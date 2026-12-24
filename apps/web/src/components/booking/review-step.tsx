@@ -95,6 +95,23 @@ export function ReviewStep({
           </ul>
         </section>
       )}
+      {/* What the system does next: the confirmation (with the .ics and the manage link), for lab tests the preparation
+          email, the reminder a day before. */}
+      <section aria-labelledby="review-after" className="flex flex-col gap-3">
+        <h3 id="review-after" className="font-semibold">
+          {t("review.after")}
+        </h3>
+        <ol className="flex flex-col gap-2">
+          {(["afterConfirm", ...(service.kind === "lab_test" ? ["afterPrepare" as const] : []), "afterReminder", "afterDay"] as const).map((k, i) => (
+            <li key={k} className="flex items-start gap-3 text-sm text-pretty">
+              <span aria-hidden className="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/15 font-mono text-xs text-primary tabular-nums">
+                {i + 1}
+              </span>
+              {t(`review.${k}`)}
+            </li>
+          ))}
+        </ol>
+      </section>
       <FormActions>
         <Button type="button" variant="outline" size="lg" onClick={() => onEdit("details")}>
           {t("back")}

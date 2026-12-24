@@ -178,6 +178,73 @@ for (const locale of ["en", "sl"] as const) {
   });
 }
 
+const guide = {
+  en: { seeAll: "I know what I want: show all", helpMe: "Not sure? Help me choose", running: "Running", cycling: "Cycling", zones: "Know how hard to train", faster: "Get faster", first: "This will be my first", before: "I've done one before", show: /Show \d+ more/, about: "What happens, how long, how to prepare", lactate: "Lactate profile", runner: "Runner bundle", words: /Lactate and thresholds/ },
+  sl: { seeAll: "Vem, kaj želim: pokaži vse", helpMe: "Ne veš? Pomagamo ti izbrati", running: "Tek", cycling: "Kolesarstvo", zones: "Vedeti, kako naporno trenirati", faster: "Biti hitrejši", first: "To bo moja prva", before: "Eno ali več že imam za sabo", show: /Pokaži še \d+/, about: "Kaj te čaka, koliko traja, kako se pripraviti", lactate: "Laktatni profil", runner: "Tekaški paket", words: /Laktat in pragova/ },
+} as const;
+
+for (const locale of ["en", "sl"] as const) {
+  test(`${locale}: three questions suggest one service, preselected, through to the review`, async ({ page }) => {
+    const t = text[locale];
+    const g = guide[locale];
+    await page.goto(`/${locale}/booking`);
+    // One question at a time; nothing to continue with until there is a suggestion.
+    await expect(page.getByRole("group", { name: g.zones })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: new RegExp(`^${locale === "en" ? "Continue" : "Nadaljuj"}`) })).toHaveCount(0);
+    await noAxeViolations(page);
+    await shot(page, `375-${locale}-0-guide.png`);
+    await page.locator("label").filter({ hasText: new RegExp(`^${g.cycling}$`) }).click();
+    await page.locator("label").filter({ hasText: new RegExp(`^${g.zones}$`) }).click();
+    await page.locator("label").filter({ hasText: new RegExp(`^${g.first}$`) }).click();
+    const suggestion = page.getByTestId("guide-suggestion");
+    await expect(suggestion.getByRole("heading")).toHaveText(g.lactate);
+    // Changing an answer changes the suggestion.
+    await page.locator("label").filter({ hasText: new RegExp(`^${g.running}$`) }).click();
+    await page.locator("label").filter({ hasText: new RegExp(`^${g.faster}$`) }).click();
+    await page.locator("label").filter({ hasText: new RegExp(`^${g.before}$`) }).click();
+    await expect(suggestion.getByRole("heading")).toHaveText(g.runner);
+    await suggestion.getByText(g.about).click();
+    await expect(suggestion.getByText(g.words)).toBeVisible();
+    await noAxeViolations(page);
+    await shot(page, `375-${locale}-0-guide-suggestion.png`);
+    // The answers never reach the url.
+    expect(page.url()).not.toContain("running");
+    await page.getByRole("button", { name: new RegExp(g.runner) }).click();
+    await expect(page).toHaveURL(/service=runner/);
+
+    // Back on the service step, the suggested service is picked in the list.
+    await page.getByRole("button", { name: locale === "en" ? "Change" : "Spremeni" }).click();
+    await expect(page.getByRole("radio", { name: new RegExp(g.runner) })).toBeChecked();
+    await page.getByRole("button", { name: t.next }).click();
+
+    await pickTime(page, locale);
+    await fillDetails(page, locale, { name: "Ana Novak", email: unique(`guide-${locale}`), phone: "+386 40 123 456" });
+    await page.getByRole("button", { name: t.next }).click();
+    await expect(stepHeading(page)).toHaveText(t.review);
+    await expect(page.getByTestId("review-service")).toHaveText(g.runner);
+    await expect(page.getByRole("heading", { name: locale === "en" ? "What happens after you book" : "Kaj sledi po rezervaciji" })).toBeVisible();
+    await noAxeViolations(page);
+  });
+
+  test(`${locale}: "show all" lists every service, the rest behind "show more"`, async ({ page }) => {
+    const g = guide[locale];
+    await page.goto(`/${locale}/booking`);
+    await page.getByRole("button", { name: g.seeAll }).click();
+    const radios = page.locator('input[name="service"]');
+    await expect(radios).toHaveCount(4);
+    await page.getByRole("radio", { name: new RegExp(g.lactate) }).check({ force: true });
+    // The plain-words explanation sits under the one picked.
+    await expect(page.getByText(g.about)).toHaveCount(1);
+    await noAxeViolations(page);
+    await shot(page, `375-${locale}-1-service-list.png`);
+    await page.getByRole("button", { name: g.show }).click();
+    expect(await radios.count()).toBeGreaterThan(4);
+    await page.getByRole("button", { name: text[locale].next }).click();
+    await expect(stepHeading(page)).toHaveText(text[locale].time);
+    await expect(page).toHaveURL(/service=lactate-profile/);
+  });
+}
+
 test("time shown = time in the email = time in the .ics, on a date across the DST change", async ({ page }) => {
   // The first day after the next change of Ljubljana's UTC offset, if the booking window (60 days) reaches it.
   const today = localDay(new Date());
