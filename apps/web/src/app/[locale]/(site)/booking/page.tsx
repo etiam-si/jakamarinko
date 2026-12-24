@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Suspense } from "react";
 import { Service } from "@jakamarinko/api";
-import { labTests, locales, type Locale } from "@jakamarinko/types";
+import { labTests, locales, sessions, type Locale } from "@jakamarinko/types";
 import { SectionHeading } from "@/components/brand/section-heading";
 import { BookingFlow } from "@/components/booking/booking-flow";
 import { Unavailable } from "@/components/booking/unavailable";
@@ -36,7 +36,11 @@ export default async function BookingPage({ params }: Props) {
   const t = await getTranslations("booking");
   const [list, session] = await Promise.all([services(locale), getSession().catch(() => null)]);
   const prefill = session && { name: session.user.name, email: session.user.email };
-  const preparation = Object.fromEntries(labTests.map((l) => [l.id, l.preparation[locale]]));
+  // What each service is, in plain words, from the catalog on the server, so the page does not ship the catalog.
+  const about = Object.fromEntries([
+    ...labTests.map((l) => [l.id, { what: l.description[locale], preparation: l.preparation[locale], included: l.included[locale] }]),
+    ...sessions.map((s) => [s.id, { what: s.description[locale], preparation: [], included: [] }]),
+  ]);
 
   return (
     <main className="overflow-x-clip">
@@ -46,7 +50,7 @@ export default async function BookingPage({ params }: Props) {
           // A card from sm up; on phones the steps sit straight on the page, on its gutters.
           <div className="sm:rounded-2xl sm:border sm:bg-card sm:p-8 sm:shadow-sm">
             <Suspense fallback={<div className="min-h-[34rem]" />}>
-              <BookingFlow services={list} prefill={prefill} preparation={preparation} />
+              <BookingFlow services={list} prefill={prefill} about={about} />
             </Suspense>
           </div>
         ) : (

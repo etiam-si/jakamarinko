@@ -11,7 +11,9 @@
     "details": "Tvoji podatki",
     "review": "Pregled",
     "progress": "Korak {current} od {total}",
-    "progressNamed": "Korak {current} od {total}: {name}"
+    "progressNamed": "Korak {current} od {total}: {name}",
+    "next": "Sledi: {name}",
+    "last": "Zadnji korak. Nič ni rezervirano, dokler ne potrdiš."
   },
   "back": "Nazaj",
   "continue": "Naprej",
@@ -34,7 +36,8 @@
       "anthropometry": "Višina, telesna masa in sestava telesa.",
       "performance": "VO₂max, laktat, poraba maščob in sestava telesa, z razlago.",
       "personal-training": "Trening ena na ena z Jako, na tem, kar želiš izboljšati."
-    }
+    },
+    "showMore": "Pokaži še {count}"
   },
   "time": {
     "heading": "Izberi datum in uro",
@@ -67,7 +70,8 @@
       "health": "Odgovori na vsa zdravstvena vprašanja.",
       "healthConsent": "Za nadaljevanje se strinjaj z obdelavo zdravstvenih odgovorov.",
       "terms": "Za nadaljevanje sprejmi pogoje."
-    }
+    },
+    "healthNote": "Dodaj opombo o zdravju (neobvezno)"
   },
   "health": {
     "heading": "Zdravstvena vprašanja",
@@ -99,7 +103,12 @@
     "payOnSite": "Plačaš na kraju samem, na dan termina.",
     "confirm": "Potrdi rezervacijo",
     "confirming": "Rezerviram …",
-    "bring": "Kaj prinesti in kako se pripraviti"
+    "bring": "Kaj prinesti in kako se pripraviti",
+    "after": "Kaj sledi po rezervaciji",
+    "afterConfirm": "Takoj: e-pošta s potrditvijo, vabilom za koledar in povezavo za spremembo ali odpoved.",
+    "afterPrepare": "Nato kratka e-pošta o pripravi na meritev.",
+    "afterReminder": "Dan prej: opomnik.",
+    "afterDay": "Na dan termina: pridi v športnih oblačilih in obutvi. Naslov je v e-pošti."
   },
   "unavailable": {
     "title": "Rezervacija trenutno ne deluje",
@@ -145,5 +154,64 @@
     "bookAgain": "Rezerviraj drug termin"
   },
   "heading": "Rezerviraj meritev",
-  "lead": "Izberi termin. Brezplačna odpoved do 24 ur prej."
+  "lead": "Približno 2 minuti, brez registracije. Brezplačna odpoved do 24 ur prej.",
+  "guide": {
+    "intro": "Ne veš, katero meritev potrebuješ? Odgovori na tri kratka vprašanja in predlagali ti bomo eno.",
+    "private": "Tvoji odgovori ostanejo samo na tej strani.",
+    "seeAll": "Vem, kaj želim: pokaži vse",
+    "helpMe": "Ne veš? Pomagamo ti izbrati",
+    "suggested": "Predlog za tebe",
+    "continueWith": "Nadaljuj: {name}",
+    "questions": {
+      "sport": "S katerim športom se ukvarjaš?",
+      "goal": "Kaj želiš najbolj?",
+      "level": "Tvoje izkušnje z meritvami"
+    },
+    "sport": {
+      "running": "Tek",
+      "cycling": "Kolesarstvo",
+      "triathlon": "Triatlon",
+      "other": "Drugo"
+    },
+    "goal": {
+      "zones": "Vedeti, kako naporno trenirati",
+      "faster": "Biti hitrejši",
+      "long": "Pripraviti se na dolgo tekmo",
+      "baseline": "Izvedeti, kakšna je moja pripravljenost",
+      "coach": "Trening ena na ena z Jako"
+    },
+    "level": {
+      "new": "To bo moja prva",
+      "tested": "Eno ali več že imam za sabo",
+      "retest": "Meritev pri vas v zadnjih 4 mesecih"
+    },
+    "why": {
+      "lactate-profile": "Pragova ti dasta osebne trening cone. Najboljša prva meritev.",
+      "vo2max-lactate": "Osnove že poznaš: pragova in VO₂max skupaj dajo najnatančnejše cone.",
+      "runner": "Za tekače: pragova, ekonomičnost teka in sestava telesa v enem obisku.",
+      "long-distance": "Za dolge tekme: pragova ter poraba maščob in ogljikovih hidratov, za načrt tempa in prehrane.",
+      "fat-carb": "Kako porabljaš maščobe in ogljikove hidrate pri vsakem naporu, za načrt prehrane.",
+      "vo2max": "Jasna mera tvoje pripravljenosti, s katero kasneje primerjaš napredek.",
+      "performance": "Celotna slika v enem obisku, ko želiš o svoji pripravljenosti izvedeti vse.",
+      "lactate-retest": "Pri nas si se meril pred kratkim: poglej, kaj je spremenil trening, in posodobi cone.",
+      "personal-training": "Trening ena na ena z Jako, na tem, kar želiš izboljšati."
+    }
+  },
+  "about": {
+    "summary": "Kaj te čaka, koliko traja, kako se pripraviti",
+    "what": "Kaj te čaka",
+    "long": "Koliko traja",
+    "minutes": "Približno {count} minut.",
+    "prepare": "Kako se pripraviti",
+    "get": "Kaj dobiš",
+    "words": "Razlaga izrazov",
+    "terms": {
+      "vo2max": "<b>VO₂max</b>: največ kisika, ki ga telo lahko porabi pri polnem naporu. Višji kot je, večji je tvoj motor.",
+      "lactate": "<b>Laktat in pragova (LT1, LT2)</b>: laktat se v krvi nabira, ko napor raste. Točka, kjer začne naraščati (LT1), in točka, kjer začne strmo rasti (LT2), sta tvoja pragova.",
+      "zones": "<b>Trening cone</b>: razponi srčnega utripa ali tempa, od lahkega do zelo napornega, določeni iz tvojih pragov, da veš, kako naporen naj bo vsak trening.",
+      "fatmax": "<b>FATmax</b>: napor, pri katerem telo porabi največ maščob.",
+      "economy": "<b>Ekonomičnost teka</b>: koliko energije potrebuješ pri danem tempu. Manj je bolje.",
+      "anthropometry": "<b>Antropometrija</b>: telesne mere, torej višina, telesna masa in sestava telesa."
+    }
+  }
 }

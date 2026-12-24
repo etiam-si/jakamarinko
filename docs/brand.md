@@ -11,7 +11,7 @@ The rules on one page. Live examples of everything: `/en/styleguide` (hidden fro
 
 - **Lockup:** the mark is as tall as the wordmark, with 30 % of that height between them. The sub-line is part of the name and stays in English in both languages.
 - **Mark alone** for favicons, app icons, avatars and the app bar on phones. It's built on a 32-unit grid (2 units per pixel at 16 px) and stays legible at 16 × 16; the pin holes may blur there, the "JM" doesn't.
-- **Colours:** one colour only. Graphite (`#121A18`) on light backgrounds, firn (`#F4F6F5`) on dark. The letters and the sub-line are cut out of the bib and the strip. Never orange, green or a gradient; never on a busy photo.
+- **Colours:** one colour only. Navy ink (`#0B1526`) on light backgrounds, paper (`#F5F7FA`) on dark. The letters and the sub-line are cut out of the bib and the strip. Never orange, blue or a gradient; never on a busy photo.
 - **Clear space:** at least half the mark's height on every side. **Minimum size:** full logo 32 px tall, mark 16 px.
 - Don't stretch, rotate, outline, add shadows, retype the name in a live font, or rearrange the lines.
 
@@ -26,7 +26,7 @@ The rules on one page. Live examples of everything: `/en/styleguide` (hidden fro
 | `mark-light.svg`, `mark-dark.svg` | mark alone |
 | `icon.svg` | browser favicon; switches with the browser's light/dark setting |
 | `icons/favicon.ico` | 16, 32 and 48 px for older browsers |
-| `icons/apple-touch-icon.png` | 180 px, on firn |
+| `icons/apple-touch-icon.png` | 180 px, on paper |
 | `icons/icon-192.png`, `icons/icon-512.png`, `icons/icon-maskable-512.png` | PWA (`site.webmanifest`); the maskable one keeps the mark inside the safe zone |
 | `og-base.png` | 1200 × 630 Open Graph base: logo top left, zone colours along the bottom, free space for a page title |
 
@@ -39,9 +39,9 @@ Tokens live in `apps/web/src/styles/theme.css` (light on `:root`, dark on `.dark
 
 | Role | Light | Dark | Use |
 |---|---|---|---|
-| Background "firn" | `#F4F6F5` | `#0D1412` | pages |
-| Foreground "graphite" | `#121A18` | `#E8EEEC` | text |
-| Primary "spruce" | `#15493F` | `#5CC2A8` | buttons, links, the logo |
+| Background "paper" | `#F5F7FA` | `#070D1A` | pages |
+| Foreground "ink" | `#0B1526` | `#E8EDF6` | text |
+| Primary "cobalt" | `#1C48C8` | `#6D9BFF` | buttons, links (the full palette and why: [design.md](design.md#colour)) |
 | Signal | `#E8542A` | `#F26A41` | the one thing that matters on a screen: a dot, a tick, a marker. Never large areas, never body text. |
 | Destructive | `#B42318` | `#F97066` | cancel, delete, errors |
 
@@ -73,7 +73,7 @@ shadcn primitives in `components/ui/` take the brand from the tokens; don't rest
 The photos we have (`apps/web/public/brand/photos/`) are small (460–1200 px on the short side).
 - On a phone, never wider than half the file's width, so they stay sharp on 3× screens (e2e checks it); on large screens up to about 450 px. The hero photo gets room as an editorial crop with depth (`PhotoFrame hero depth strip`, see [design.md](design.md)). **Never full-bleed, never as a background behind text.**
 - Portrait 4:5 by default; square or 3:2 when the layout needs it. Set `position` so faces aren't cut.
-- When several photos sit together, use `treatment="tinted"` (spruce tint): it hides compression and mixed colour casts. A single photo can stay natural.
+- When several photos sit together, use `treatment="tinted"` (navy-blue tint): it hides compression and mixed colour casts. A single photo can stay natural.
 - Always a caption naming the race or discipline, and a real `alt`.
 - Larger uses wait for the full-resolution originals (see `docs/content/`).
 

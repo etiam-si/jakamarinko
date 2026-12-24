@@ -16,9 +16,9 @@ development ──┬── t01-brand ─────────PR──┐
 4. Build only what the task file says, inside the paths it owns.
 5. Open a PR into `development` titled `[TNN] …`, with each acceptance criterion ticked and how it was checked.
 6. **The keeper** (Orca tab `jm · keeper`) rebases or merges the PR into `development`, runs checks and fixes trivial hot-file conflicts. It sends real conflicts or failures back to the task's agent. No one else merges.
-7. **Release:** when the user says so, the keeper opens `development → main`. Only the user merges it, and that deploys.
+7. **Release:** the keeper opens `development → main` and merges it once its CI is green; that deploys. The user can also merge it themselves.
 
-`main` is never touched by agents (see `CLAUDE.md`).
+Only the keeper merges into `main`, and only through the release PR (see `CLAUDE.md`).
 
 ## Tasks
 Size: S ≈ hours, M ≈ a day, L ≈ several days for one agent.

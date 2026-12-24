@@ -1,6 +1,8 @@
-# check (typecheck, test, build, e2e) -> images (web, api, worker). Nothing deploys from here: the t4a server no longer hosts this app.
-# Pull requests into development and main run check only; pushes to main also build the images.
-name: ci
+# Pull requests into development and main: check (typecheck, test) and build, then e2e in 4 shards.
+# Push to main: check (with the PR guard) next to images (web, api, worker), then deploy to t4a. No e2e
+# again: the same code passed it on its PR. See infra/README.md.
+# Rollback: run by hand with `tag` = an older sha; that skips check and images.
+name: deploy
 
 on:
   push:
@@ -8,15 +10,117 @@ on:
   pull_request:
     branches: [development, main]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Deploy this existing image tag (git sha) instead of building"
+        required: false
+
+# A new push to a PR cancels its older run; runs on main never cancel each other.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   IMAGE_PREFIX: ghcr.io/etiam-si/jakamarinko
   SITE_URL: https://jakamarinko.com
+  E2E_SHARDS: 4
 
 jobs:
   check:
+    if: ${{ !inputs.tag }}
     runs-on: ubuntu-latest
-    # e2e starts the api, and /api/health needs a database.
+    # The api tests need a database.
+    services:
+      postgres:
+        image: postgres:18.6-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 54320:5432
+        options: --health-cmd "pg_isready -U postgres" --health-interval 2s --health-timeout 5s --health-retries 15
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:54320/postgres
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    steps:
+      # main deploys without e2e, so its commit must be the merge of a PR whose head passed this workflow.
+      # A direct push, or a merge before the PR's run finished, stops here: re-run once the PR is green.
+      - name: Checked on a PR?
+        if: ${{ github.event_name != 'pull_request' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in 1 2 3; do
+            head=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq ".[] | select(.merge_commit_sha == \"$GITHUB_SHA\") | .head.sha" | head -1)
+            [ -n "$head" ] && break
+            sleep 5
+          done
+          if [ -z "$head" ]; then
+            echo "::error::$GITHUB_SHA is not the merge of a pull request, so it never ran e2e"
+            exit 1
+          fi
+          ok=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/deploy.yml/runs?head_sha=$head&event=pull_request&status=success" --jq .total_count)
+          if [ "$ok" = "0" ]; then
+            echo "::error::the pull request head $head has no successful run of this workflow"
+            exit 1
+          fi
+          echo "PR head $head passed this workflow"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Turbo cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .turbo/cache
+          key: turbo-check-${{ runner.os }}-${{ github.sha }}
+          restore-keys: turbo-check-${{ runner.os }}-
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+
+  # Builds once for all e2e shards. Runs next to check, so e2e doesn't wait for the tests.
+  build:
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Turbo cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .turbo/cache
+          key: turbo-build-${{ runner.os }}-${{ github.sha }}
+          restore-keys: turbo-build-${{ runner.os }}-
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      # e2e runs `next start` on this build; the api runs from source (tsx), so it needs nothing built.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web-build
+          path: |
+            apps/web/.next
+            !apps/web/.next/cache
+            !apps/web/.next/standalone
+          include-hidden-files: true
+          retention-days: 1
+
+  e2e:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    # Each shard has its own Postgres, like the single e2e job had.
     services:
       postgres:
         image: postgres:18.6-alpine
@@ -34,32 +138,36 @@ jobs:
         with:
           node-version: 24
           cache: pnpm
-      - name: Turbo cache
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: web-build
+          path: apps/web/.next
+      - name: Playwright version
+        id: pw
+        run: echo "version=$(pnpm --filter @jakamarinko/web exec playwright --version | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
+      - name: Playwright browser cache
+        id: pw-cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: .turbo/cache
-          key: turbo-${{ runner.os }}-${{ github.sha }}
-          restore-keys: turbo-${{ runner.os }}-
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm typecheck
-      - run: pnpm test
-      - run: pnpm build
-      - run: pnpm --filter @jakamarinko/web exec playwright install --with-deps chromium
-      - run: pnpm e2e
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+      - if: ${{ steps.pw-cache.outputs.cache-hit != 'true' }}
+        run: pnpm --filter @jakamarinko/web exec playwright install --with-deps --only-shell chromium
+      - if: ${{ steps.pw-cache.outputs.cache-hit == 'true' }}
+        run: pnpm --filter @jakamarinko/web exec playwright install-deps chromium
+      - run: pnpm --filter @jakamarinko/web exec playwright test --shard=${{ matrix.shard }}/${{ env.E2E_SHARDS }}
       - if: ${{ failure() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: playwright-results
+          name: playwright-results-${{ matrix.shard }}
           path: apps/web/test-results
           retention-days: 7
 
+  # One job for the three images: they share the build stage, so it is built and cached once.
   images:
-    if: ${{ github.event_name != 'pull_request' }}
-    needs: check
+    if: ${{ github.event_name != 'pull_request' && !inputs.tag }}
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        target: [web, api, worker]
     permissions:
       contents: read
       packages: write
@@ -71,13 +179,84 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+      - name: web
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
-          target: ${{ matrix.target }}
+          target: web
           push: true
           tags: |
-            ${{ env.IMAGE_PREFIX }}-${{ matrix.target }}:${{ github.sha }}
-            ${{ env.IMAGE_PREFIX }}-${{ matrix.target }}:latest
-          cache-from: type=gha,scope=${{ matrix.target }}
-          cache-to: type=gha,scope=${{ matrix.target }},mode=max
+            ${{ env.IMAGE_PREFIX }}-web:${{ github.sha }}
+            ${{ env.IMAGE_PREFIX }}-web:latest
+          cache-from: type=gha,scope=images
+          cache-to: type=gha,scope=images,mode=max
+      # api and worker reuse the build stage the web step left in this builder.
+      - name: api
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          target: api
+          push: true
+          tags: |
+            ${{ env.IMAGE_PREFIX }}-api:${{ github.sha }}
+            ${{ env.IMAGE_PREFIX }}-api:latest
+      - name: worker
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          target: worker
+          push: true
+          tags: |
+            ${{ env.IMAGE_PREFIX }}-worker:${{ github.sha }}
+            ${{ env.IMAGE_PREFIX }}-worker:latest
+
+  deploy:
+    if: ${{ github.event_name != 'pull_request' && !cancelled() && !failure() }}
+    needs: [check, images]
+    runs-on: ubuntu-latest
+    concurrency: deploy
+    permissions:
+      contents: read
+      packages: read
+    env:
+      TAG: ${{ inputs.tag || github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Two merges close together: the older run can get the deploy slot last and roll main back.
+      # So a push deploys only if it is still the newest main (a manual `tag` rollback always deploys).
+      - name: Still the newest main?
+        id: newest
+        if: ${{ !inputs.tag }}
+        run: |
+          head=$(git ls-remote origin refs/heads/main | cut -f1)
+          if [ "$head" != "$GITHUB_SHA" ]; then
+            echo "::notice::main is at $head now, skipping the deploy of $GITHUB_SHA"
+            echo "stale=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: SSH key
+        if: steps.newest.outputs.stale != 'true'
+        run: |
+          install -m 700 -d ~/.ssh
+          echo "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/id_ed25519
+          echo "${{ secrets.DEPLOY_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/id_ed25519
+      - name: Copy compose.yml
+        if: steps.newest.outputs.stale != 'true'
+        run: scp infra/compose.yml deploy@${{ secrets.DEPLOY_HOST }}:/srv/jakamarinko/
+      # The job's own token logs in for the pull (works while the GHCR packages are private), in a
+      # docker config of its own so the expired token never breaks other apps' pulls on the server.
+      - name: Pull and restart
+        if: steps.newest.outputs.stale != 'true'
+        run: |
+          ssh deploy@${{ secrets.DEPLOY_HOST }} "cd /srv/jakamarinko && export IMAGE_TAG=$TAG DOCKER_CONFIG=/srv/jakamarinko/.docker \
+            && echo '${{ secrets.GITHUB_TOKEN }}' | docker login ghcr.io -u '${{ github.actor }}' --password-stdin \
+            && docker compose pull && docker compose up -d --remove-orphans; rc=\$?; docker logout ghcr.io; docker image prune -af; exit \$rc"
+      - name: Wait for the site and /api/health
+        if: steps.newest.outputs.stale != 'true'
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS --max-time 5 "$SITE_URL/api/health" && curl -fsS --max-time 5 -o /dev/null "$SITE_URL/"; then exit 0; fi
+            sleep 2
+          done
+          echo "$SITE_URL did not come up within 60 s"
+          exit 1

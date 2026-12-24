@@ -4,7 +4,7 @@ import { ArrowRight, Brain, CalendarSync, Flag, Footprints, HeartPulse, MessageC
 import type { Metadata } from "next";
 import { useFormatter, useTranslations } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { use } from "react";
+import { use, ViewTransition } from "react";
 import { PhotoFrame } from "@/components/brand/photo-frame";
 import { PriceCard } from "@/components/brand/price-card";
 import { SectionHeading } from "@/components/brand/section-heading";
@@ -62,7 +62,7 @@ export default function Coaching({ params }: Props) {
 
   // The page's action: a lead, because packages can't be bought online yet (playbook §4.3).
   const tellGoal = (variant: "default" | "outline" | "secondary" = "outline", primary = false) => (
-    <Button asChild size="lg" variant={variant} data-cta={primary ? "primary" : "secondary"}>
+    <Button asChild size="lg" variant={variant} data-cta={primary ? "primary" : "secondary"} data-magnetic={primary || undefined}>
       <Link href={{ pathname: "/contact", query: { package: "coaching" } }}>
         {t("hero.primaryCta")}
         <ArrowRight aria-hidden />
@@ -89,6 +89,7 @@ export default function Coaching({ params }: Props) {
           slot="coachingHero"
           className="mx-auto max-w-sm lg:max-w-none"
           fallback={
+            <ViewTransition name="coaching-hero" share={{ "open-coaching": "morph", default: "none" }} default="none">
             <PhotoFrame
               src={photos.xcSki}
               alt={site("photos.xcSki.alt")}
@@ -100,6 +101,7 @@ export default function Coaching({ params }: Props) {
               sizes="(min-width: 1024px) 24rem, (min-width: 640px) 24rem, calc(100vw - 2.625rem)"
               className="mx-auto max-w-[22.5rem] lg:max-w-none"
             />
+            </ViewTransition>
           }
         />
       </Section>

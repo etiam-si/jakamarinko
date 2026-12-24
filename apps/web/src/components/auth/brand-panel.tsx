@@ -8,7 +8,7 @@ import { Link } from "@/i18n/navigation";
 const points = ["bookings", "faster", "data"] as const;
 const pins = ["top-2.5 left-2.5", "top-2.5 right-2.5", "bottom-2.5 left-2.5", "bottom-2.5 right-2.5"];
 
-// The deep spruce half of the sign-in screen: Jaka at a finish line, pinned on like a race number, and what an
+// The deep cobalt half of the sign-in screen: Jaka at a finish line, pinned on like a race number, and what an
 // account gives you. Next to the form from lg up; under it on smaller screens, without the photo, so the form stays
 // the first thing on a phone.
 export function BrandPanel() {

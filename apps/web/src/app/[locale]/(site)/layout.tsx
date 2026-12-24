@@ -8,6 +8,8 @@ import { ClientMessages } from "@/i18n/client-messages";
 import { Footer } from "@/components/site/footer";
 import { Header } from "@/components/site/header";
 import { StickyBook } from "@/components/site/sticky-book";
+import { PageTransition } from "@/components/ui/page-transition";
+import { PointerFx } from "@/components/ui/pointer-fx";
 import { Reveal } from "@/components/ui/reveal";
 import { bookingHref, euros, siteUrl } from "@/components/site/site";
 
@@ -34,12 +36,15 @@ export default function SiteLayout({ children, params }: { children: React.React
         {/* The query cache and texts for the few public widgets that ask the api from the browser (the founding
             counter). */}
         <ClientMessages locale={locale} messages={["offers.founding"]}>
-          <Providers>{children}</Providers>
+          <Providers>
+            <PageTransition>{children}</PageTransition>
+          </Providers>
         </ClientMessages>
       </div>
       <Footer />
       <StickyBook from={t("sticky.from", { price: lactate })} href={bookingHref("lactate-profile")} label={t("sticky.button")} />
       <Reveal />
+      <PointerFx />
     </>
   );
 }

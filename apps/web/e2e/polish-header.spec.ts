@@ -588,6 +588,7 @@ test.describe("booking", () => {
     const page = await context.newPage();
     const running = () => page.evaluate(() => document.getAnimations().filter((a) => a.playState === "running").length);
     await page.goto("/en/booking");
+    await page.getByRole("button", { name: "I know what I want: show all" }).click();
     await page.getByRole("radio", { name: /Lactate profile/ }).check({ force: true });
     await page.getByRole("button", { name: "Continue" }).click();
     await expect(page.locator("#booking-step")).toHaveText("Pick a date and time");
@@ -618,6 +619,8 @@ test.describe("booking", () => {
           await page.goto(`/${locale}/booking`);
         });
         await quality(page, width, at("service"));
+        await page.getByRole("button", { name: locale === "en" ? "I know what I want: show all" : "Vem, kaj želim: pokaži vse" }).click();
+        await quality(page, width, at("service list"));
         await page.locator('input[name="service"][value="lactate-profile"]').check({ force: true });
         await page.getByRole("button", { name: t.next }).click();
         await expect(page.locator('input[name="time"]').first()).toBeAttached({ timeout: 20_000 });

@@ -136,6 +136,8 @@ test("the coach closes next Monday with an exception, and the public flow has no
   await expect(page.getByRole("heading", { name: "Holidays and extra days" })).toBeVisible();
   const [y, m, d] = monday.split("-").map(Number);
   const button = page.locator(`button[data-day="${new Date(y!, m! - 1, d!).toLocaleDateString("en-GB")}"]`);
+  // Wait for the calendar's days first: checked any earlier, the button isn't there yet and the test went a month too far.
+  await expect(page.locator("button[data-day]").first()).toBeVisible();
   if (!(await button.isVisible())) await page.locator(".rdp-button_next").click();
   await button.click();
   await expect(page.getByText(`Selected: ${dayLabel(monday)}`)).toBeVisible();
