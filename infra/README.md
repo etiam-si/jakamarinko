@@ -53,7 +53,12 @@ One Postgres 18 in `/srv/postgres` for every app on t4a, one database + owner ro
 - Runtime secrets go in `/srv/jakamarinko/.env` (owner `deploy`, mode 600). All three services read it.
 
 ## Deploy (`.github/workflows/deploy.yml`)
-Push to `main`: **check** (typecheck, test, build, e2e against a Postgres service), then **images** (web, api and worker to GHCR), then **deploy** (scp `compose.yml`, `docker compose pull && up -d` as `deploy`, poll `https://jakamarinko.com/api/health` and `/`). Pull requests into `development` and `main` only run check. pnpm and Turbo caches are kept between runs.
+Pull requests into `development` and `main`: **check** (typecheck, test against a Postgres service) and **build** run side by side; build uploads the web build once, and **e2e** runs Playwright on it in 4 shards (`--shard=i/4`), each with its own Postgres. Playwright's browser, pnpm and Turbo caches are kept between runs. A new push to a PR cancels its older run.
+
+Push to `main`: no e2e again, the same code passed it on its PR. **check** and **images** run side by side, then **deploy** (scp `compose.yml`, `docker compose pull && up -d` as `deploy`, poll `https://jakamarinko.com/api/health` and `/`). About 3 minutes from merge to live.
+- **check** first asks GitHub whether the commit is the merge of a pull request whose head passed this workflow ("Checked on a PR?"). A direct push to `main`, or a merge before the PR's run went green, fails here and nothing deploys: wait for the PR run, then re-run the failed jobs. Then it runs typecheck and test on the merged code (catches two green PRs that break each other).
+- **images** builds web, api and worker in one job from one cached build stage (GHA layer cache, scope `images`).
+- **deploy** skips itself if `main` has moved on meanwhile ("Still the newest main?").
 
 Repo secrets: `DEPLOY_HOST`, `DEPLOY_SSH_KEY` (its public half is in `~deploy/.ssh/authorized_keys` as `github-actions@jakamarinko`), `DEPLOY_KNOWN_HOSTS`.
 
