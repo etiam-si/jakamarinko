@@ -13,7 +13,7 @@ export function RaceBib({ label, value, unit, className }: { label: string; valu
       )}
     >
       {pins.map((pin) => (
-        <span key={pin} aria-hidden className={cn("absolute size-1.5 rounded-full bg-background shadow-[inset_0_1px_1px_rgb(18_26_24/0.25)]", pin)} />
+        <span key={pin} aria-hidden className={cn("absolute size-1.5 rounded-full bg-background shadow-[inset_0_1px_1px_rgb(11_21_38/0.25)]", pin)} />
       ))}
       <p className="font-mono text-xs tracking-wider text-muted-foreground uppercase">{label}</p>
       <p className="flex items-baseline gap-2">

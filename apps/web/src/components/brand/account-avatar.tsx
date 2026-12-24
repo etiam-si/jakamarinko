@@ -1,6 +1,6 @@
 import { cn } from "cn";
 
-// A signed-in person: their initials in a round spruce chip. Round on purpose, so it never reads as the logo's
+// A signed-in person: their initials in a round primary (cobalt) chip. Round on purpose, so it never reads as the logo's
 // square bib. Decorative: the button around it carries the name.
 export function AccountAvatar({ initials, className }: { initials: string; className?: string }) {
   return (

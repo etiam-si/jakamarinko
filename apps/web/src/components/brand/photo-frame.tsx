@@ -4,9 +4,9 @@ import Image from "next/image";
 const aspects = { portrait: "aspect-[4/5]", square: "aspect-square", landscape: "aspect-[3/2]", wide: "aspect-[16/9]" };
 
 // How athlete photos are shown. The photos we have are small, so a frame is never wider than half the photo's own
-// width on a phone (sharp on a 3× screen; e2e checks it). "tinted" maps the photo to the brand's spruce, which hides
+// width on a phone (sharp on a 3× screen; e2e checks it). "tinted" maps the photo to the brand's navy blue, which hides
 // compression and mixed colour casts; on hover (mouse only) it warms back to natural colour.
-// `depth`: a spruce slab offset behind the photo and a deeper shadow, for the one hero photo of a page.
+// `depth`: a cobalt slab offset behind the photo and a deeper shadow, for the one hero photo of a page.
 // `strip`: the zone colours along the bottom edge. `hero`: loads first and settles in from a slight zoom
 // (transform only, so it still paints at once). `overlay`: a race bib or a label laid over the photo. `flush`: no
 // corners, shadow or edge, for a photo that is the top of a card.
