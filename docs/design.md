@@ -189,11 +189,13 @@ scoped to the band, so every component works on it unchanged). The footer is nav
 
 ## Motion
 
-Motion explains where something came from or that it responded. Never bouncy, never slow, nothing on a loop.
+Motion explains where something came from, that it responded, or how far you are. Clearly there and premium (the
+owner asked for a 2026 feel), but never bouncy, nothing on a loop, and nothing that moves while you read. Native
+platform features only: CSS, the View Transitions API and scroll-driven animations, plus ~2 kB of observers.
 
 | Token (`theme.css`) | Value | Use |
 |---|---|---|
-| `--ease-out-expo` | `cubic-bezier(0.16, 1, 0.3, 1)` | things arriving (reveals, sheets, the hero) |
+| `--ease-out-expo` | `cubic-bezier(0.16, 1, 0.3, 1)` | things arriving (reveals, sheets, the hero, page transitions) |
 | `--ease-out-quart` | `cubic-bezier(0.25, 1, 0.5, 1)` | state changes (hover, colour, opacity) |
 | `--duration-fast` / `base` / `slow` | 150 / 250 / 400 ms | press and colour / hover lift / panels |
 | `animate-rise` | 600 ms, fade + 14 px up | hero eyebrow, subline, CTAs (staggered 80 ms), the race bib |
@@ -201,20 +203,38 @@ Motion explains where something came from or that it responded. Never bouncy, ne
 | `animate-settle` | 1.4 s, scale 1.06 → 1, **no fade** | the hero photo (`PhotoFrame hero`): never delays the LCP |
 | `animate-fill-x` | 900 ms | the zone strip under the hero photo |
 | `.draw-path` | 1.6 s | chart lines (lactate curve, Šmarna gora) draw themselves in |
+| `.chart-band` / `.chart-dot` | 700 ms, 70 ms stagger / pop after the line | a lactate curve that scrolls in builds up: zones rise, line draws, thresholds land (one on screen at load is just there) |
 
-- **Scroll reveal:** `Section` carries `data-reveal`; `components/ui/reveal.tsx` (one small IntersectionObserver per
-  layout) marks only what is below the fold as pending and reveals it when it comes into view (fade + 24 px, 400 ms). Children
-  with `data-reveal-item` and `style={{ "--i": n }}` follow in a 60 ms stagger. What is on screen at load is never
-  hidden, and without JavaScript everything is simply there.
+- **Page transitions** (`components/ui/page-transition.tsx`, React `<ViewTransition>`): the old page fades back in
+  160 ms, the new one rises in (420 ms). The header is its own still layer (`view-transition-name: site-header`), so it
+  never blinks. **Shared elements** morph (460 ms, a touch of blur mid-flight): the nav's current-page line glides to
+  the new link; on home, "Lab tests" opens into the lab hero card and "Coaching" into the coaching hero photo, only
+  when that card's own link is followed (`transitionTypes`). Browsers without the API just swap the page.
+- **Scroll reveal:** `Section` carries `data-reveal`; `components/ui/reveal.tsx` (one IntersectionObserver per layout)
+  marks only what is below the fold as pending and reveals it when it comes into view (fade + 24 px, 400 ms). What is
+  on screen at load is never hidden, and without JavaScript everything is simply there.
+- **Scroll-driven** (`animation-timeline`, where supported; elsewhere the triggered reveal above does the same):
+  - cards and list items (`data-reveal-item`, `--i` for a short stagger) rise and fade in with the scroll (transform and opacity only, so it stays on the compositor), and
+    are fully in place once their top is 30 % of the screen up from the bottom, so nothing being read is half faded;
+  - photos drift slower than the page inside their frame (`data-parallax`, ±6 %);
+  - a hairline under the scrolled header fills as you read down the page (`data-scroll-progress`).
+  Sections themselves stay triggered: a whole section scrubbed to the scroll position reads worse.
+- **Hero trace** (`components/brand/hero-trace.tsx`, home): once the page has loaded and the browser is idle
+  (`html[data-loaded]`, `lib/after-load.ts`), one thin lactate line draws itself under the hero and the soft area under
+  it fades up. It is server-rendered SVG; its pointer dot lives in `PointerFx`, so home has no script of its own (a
+  home-only chunk was prefetched on every page and cost the lab page's simulated LCP); on a desktop a signal dot rides the line under the pointer, like a chart cursor.
 - **Count-ups:** `StatBlock` values that are plain integers count up once, over 1.1 s (`components/ui/count-up.tsx`).
   The server renders the final number; "5th" or "U20" stay as they are.
-- **Hover has a touch twin:** `lift` hovers only with a fine pointer and presses on `:active`; tinted photos warm to
+- **Hover has a touch twin:** `lift` hovers only with a fine pointer (rise, deeper shadow, a soft light that follows
+  the pointer) and presses on `:active`; the primary button sweeps a band of light once on hover; the hero's primary
+  CTA leans up to 6 px towards the pointer (`data-magnetic`, `components/ui/pointer-fx.tsx`; pointer listeners attach
+  only after load); tinted photos warm to
   natural colour on hover only; nothing is reachable by hover alone.
-- **FAQ:** native `<details>`; the answer slides open where the browser can animate to auto height.
+- **Disclosures:** every native `<details>` (FAQ, "What you get") slides open where the browser can animate to auto
+  height, and its content fades up. **Focus rings** close in from a wider offset instead of just appearing.
 - **Reduced motion** (`prefers-reduced-motion: reduce`): every animation and transition ends at once (`globals.css`),
-  reveals and count-ups don't run. e2e checks that nothing is running 500 ms after load.
-- No animation library; it's CSS plus ~1 kB of observers. `animation-timeline` was not used: a triggered reveal reads
-  better than one scrubbed to the scroll position.
+  no scroll-driven animation, page transition, pointer effect, reveal or count-up runs. e2e checks that nothing is
+  running 500 ms after load, after a scroll and after a navigation.
 
 ## Photos and signatures
 
@@ -272,4 +292,4 @@ Phones: a bottom sheet (`rounded-t-2xl`, safe-area padding), 13 px text, Setting
 
 ## Motion
 
-150–400 ms, ease-out, never bouncy. Header states, menu reveal, step changes, tile press (`active:scale-[0.98]`), progress fill. Everything has `motion-reduce:` off-states: no animation and no transition runs with reduced motion.
+150–400 ms, ease-out, never bouncy. Header states, menu reveal, step changes, tile press (`active:scale-[0.98]`), progress fill; page transitions and scroll-driven motion as in "Motion" above. Everything has `motion-reduce:` off-states: no animation and no transition runs with reduced motion.

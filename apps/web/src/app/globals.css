@@ -231,23 +231,6 @@
   stroke-dashoffset: 1;
 }
 
-/* FAQ answers slide open where the browser can animate to auto height (Chrome 131+); elsewhere they just open. */
-@supports (interpolate-size: allow-keywords) {
-  .faq {
-    interpolate-size: allow-keywords;
-  }
-  .faq details::details-content {
-    block-size: 0;
-    overflow: clip;
-    transition:
-      block-size var(--duration-slow) var(--ease-out-expo),
-      content-visibility var(--duration-slow) allow-discrete;
-  }
-  .faq details[open]::details-content {
-    block-size: auto;
-  }
-}
-
 /* Cards that lift: a 2 px rise and a deeper shadow on hover (mouse only), a slight press on touch. */
 @utility lift {
   transition-property: transform, box-shadow, border-color;
@@ -277,6 +260,220 @@
   );
 }
 
+/* Page transitions (components/ui/page-transition.tsx, View Transitions API). The old page steps back and fades
+   quickly, the new one rises in; the header is its own still layer, so it never blinks. Shared elements (the current
+   nav line, a home card opening into its page) morph between their places with a touch of blur. Clicks pass
+   through while it runs. */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(*) {
+  animation-duration: 380ms;
+  animation-timing-function: var(--ease-out-expo);
+}
+::view-transition-old(.page) {
+  animation: page-out 160ms var(--ease-out-quart) both;
+}
+::view-transition-new(.page) {
+  animation: page-in 420ms var(--ease-out-expo) 60ms both;
+}
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}
+::view-transition-group(.morph) {
+  animation-duration: 460ms;
+  z-index: 50;
+}
+::view-transition-image-pair(.morph) {
+  animation-name: via-blur;
+}
+@keyframes page-out {
+  to { opacity: 0; transform: translateY(-8px) scale(0.995); }
+}
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(18px); }
+}
+@keyframes via-blur {
+  35% { filter: blur(4px); }
+}
+
+/* Hero trace (components/brand/hero-trace.tsx): once the page has loaded (html[data-loaded], set by PointerFx), the
+   line draws itself in, then the soft area under it fades up. The pointer's dot fades in and out. */
+/* Hidden, not just undrawn, until then: an invisible box can't count as a layout shift while the hero settles. */
+[data-hero-trace] {
+  visibility: hidden;
+}
+[data-loaded] [data-hero-trace] {
+  visibility: visible;
+}
+.hero-trace-line {
+  stroke-dashoffset: 1;
+}
+.hero-trace-area {
+  opacity: 0;
+}
+[data-loaded] .hero-trace-line {
+  stroke-dashoffset: 0;
+}
+[data-loaded] .hero-trace-area {
+  opacity: 1;
+}
+/* With reduced motion the line is simply there once loaded; it never starts an animation late. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-loaded] .hero-trace-line {
+    animation: draw 2200ms var(--ease-out-quart) both;
+  }
+  [data-loaded] .hero-trace-area {
+    animation: fade-up 1200ms var(--ease-out-quart) 850ms both;
+  }
+}
+.hero-trace-cursor {
+  opacity: 0;
+  transition: opacity var(--duration-base) var(--ease-out-quart);
+  box-shadow: 0 0 0 6px color-mix(in oklab, var(--signal) 22%, transparent);
+}
+.hero-trace-cursor[data-on="true"] {
+  opacity: 1;
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(12px); }
+}
+
+/* Charts build up as their section scrolls in ([data-reveal="in"]): the zone bands of the lactate curve rise one after
+   another, then the line draws and the threshold dots land on it. A chart already on screen at load (the lab hero)
+   is simply there, so these frames never compete with the page's first work. */
+[data-reveal="in"] .chart-band {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: grow-y 700ms var(--ease-out-expo) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+[data-reveal="in"] .chart-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pop-in 420ms var(--ease-out-expo) both;
+  animation-delay: calc(900ms + var(--i, 0) * 250ms);
+}
+[data-reveal="pending"] :is(.chart-band, .chart-dot) {
+  opacity: 0;
+}
+@keyframes grow-y {
+  from { transform: scaleY(0); }
+}
+@keyframes pop-in {
+  from { opacity: 0; transform: scale(0.2); }
+}
+
+/* Scroll-driven motion, where the browser has it (Chrome, Edge, Safari 26). Elsewhere the reveal above still runs.
+   - Cards and list items ([data-reveal-item]) rise in with the scroll and are fully in place once their top is 30 %
+     of the screen up from the bottom, so nothing being read is ever half faded.
+   - Photos drift a little slower than the page (parallax) inside their frame.
+   - A hairline under the header fills as you read down the page. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    [data-reveal-item] {
+      animation: item-in linear both;
+      animation-timeline: view();
+      animation-range: cover calc(min(var(--i, 0), 4) * 3vh) cover calc(30vh + min(var(--i, 0), 4) * 3vh);
+    }
+    [data-reveal] [data-reveal-item] {
+      transition: none;
+    }
+    [data-parallax] {
+      animation: parallax linear both;
+      animation-timeline: view();
+    }
+    [data-scroll-progress] {
+      animation: progress linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+[data-parallax] {
+  inset: -8% 0;
+}
+[data-scroll-progress] {
+  transform: scaleX(0);
+  transform-origin: left;
+}
+@keyframes item-in {
+  from { opacity: 0; transform: translateY(28px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes parallax {
+  from { transform: translateY(-6%); }
+  to { transform: translateY(6%); }
+}
+@keyframes progress {
+  to { transform: scaleX(1); }
+}
+
+/* The primary button: a band of light sweeps across once on hover (mouse only). */
+.btn-default {
+  overflow: hidden;
+}
+.btn-default::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / 0.28) 50%, transparent 70%);
+  transform: translateX(-110%);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn-default:hover::after {
+    transform: translateX(110%);
+    transition: transform 700ms var(--ease-out-quart);
+  }
+}
+
+/* Lift cards: a soft light under the pointer (components/ui/pointer-fx.tsx sets --mx/--my), mouse only. */
+@media (hover: hover) and (pointer: fine) {
+  .lift {
+    background-image: radial-gradient(
+      28rem circle at var(--mx, 50%) var(--my, -30rem),
+      color-mix(in oklab, var(--primary) 7%, transparent),
+      transparent 60%
+    );
+  }
+}
+
+/* Focus rings arrive: they close in from a wider offset instead of just appearing. */
+:where(a, summary, [tabindex], .btn):focus-visible {
+  animation: focus-in var(--duration-base) var(--ease-out-expo);
+}
+@keyframes focus-in {
+  from { outline-offset: 7px; outline-color: transparent; }
+}
+
+/* Every disclosure (FAQ, "What you get" on a test) slides open where the browser can animate to auto height, and
+   its content fades up. */
+@supports (interpolate-size: allow-keywords) {
+  :root {
+    interpolate-size: allow-keywords;
+  }
+  details::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size var(--duration-slow) var(--ease-out-expo),
+      content-visibility var(--duration-slow) allow-discrete;
+  }
+  details[open]::details-content {
+    block-size: auto;
+  }
+}
+details[open] > :not(summary) {
+  animation: fade-up var(--duration-slow) var(--ease-out-expo) both;
+}
+
 /* Reduced motion: no movement anywhere. Animations jump to their end state; transitions are instant. */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -289,9 +486,17 @@
     transition-delay: 0ms !important;
   }
   [data-reveal],
-  [data-reveal] [data-reveal-item] {
+  [data-reveal] [data-reveal-item],
+  [data-reveal-item] {
     opacity: 1 !important;
     transform: none !important;
+    filter: none !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-image-pair(*) {
+    animation: none !important;
   }
 }
 
