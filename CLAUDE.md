@@ -7,9 +7,10 @@ Jaka Marinko's endurance coaching + lab testing platform (web now, Expo mobile l
 - Server, deploy, Postgres, backups: [infra/README.md](infra/README.md)
 
 ## Git (machine rules, no exceptions)
-- **Never commit to, merge into, rebase, reset or push `main`.** `main` deploys production; it changes only when the user merges a PR from `development`.
+- **Never commit to, rebase, reset or push `main`.** `main` deploys production; it changes only by merging a PR from `development`.
 - Work in your own Orca worktree on a branch from `development`, named `tNN-short-slug` after your task (e.g. `t07-booking-api`).
-- Open a PR into **`development`** titled `[TNN] <what it does>`. Never merge PRs yourself.
+- Open a PR into **`development`** titled `[TNN] <what it does>`. Task agents never merge PRs.
+- **The keeper** (the session the user works with, which hands out tasks) may merge PRs into `development` once their CI is green, and merge the `development → main` release PR once its CI is green, which deploys. Merge only through PRs, never by pushing. Granted by the user on 2026-12-24.
 - Never skip git hooks. Never delete branches, worktrees or files with code in them.
 
 ## Your task
