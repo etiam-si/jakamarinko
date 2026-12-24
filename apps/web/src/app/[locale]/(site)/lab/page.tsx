@@ -5,7 +5,7 @@ import { ArrowRight, ClipboardList, ShieldCheck, Sparkles } from "lucide-react";
 import type { Metadata } from "next";
 import { useFormatter, useTranslations } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { use } from "react";
+import { use, ViewTransition } from "react";
 import { LactateCurve } from "@/components/brand/lactate-curve";
 import { SectionHeading } from "@/components/brand/section-heading";
 import { Faq } from "@/components/site/faq";
@@ -87,7 +87,7 @@ export default function Lab({ params }: Props) {
           <SectionHeading as="h1" eyebrow={common("nav.lab")} title={t("hero.title")} lead={t("hero.subtitle", { price: lactatePrice })} />
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-3 sm:flex-row">
-              <Button asChild size="lg" data-cta="primary">
+              <Button asChild size="lg" data-cta="primary" data-magnetic>
                 <Link href={bookingHref("lactate-profile")}>
                   {t("hero.primaryCta")}
                   <ArrowRight aria-hidden />
@@ -108,6 +108,7 @@ export default function Lab({ params }: Props) {
           slot="labHero"
           className="mx-auto max-w-md lg:max-w-none"
           fallback={
+            <ViewTransition name="lab-hero" share={{ "open-lab": "morph", default: "none" }} default="none">
             <div className="relative mx-auto w-full max-w-md lg:max-w-none">
               <div
                 aria-hidden
@@ -121,6 +122,7 @@ export default function Lab({ params }: Props) {
                 <LactateCurve labels={{ x: t("curve.x"), y: t("curve.y") }} />
               </div>
             </div>
+            </ViewTransition>
           }
         />
       </Section>

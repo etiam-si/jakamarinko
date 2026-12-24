@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 // The browser bar matches the page background (theme.css --background).
-export const viewport: Viewport = { themeColor: "#f4f6f5" };
+export const viewport: Viewport = { themeColor: "#f5f7fa" };
 
 export default async function LocaleLayout({ children, params }: Props) {
   const { locale } = await params;
