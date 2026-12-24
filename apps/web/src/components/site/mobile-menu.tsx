@@ -16,7 +16,7 @@ import styles from "./mobile-menu.module.css";
 import { navItems } from "./nav-items";
 import { isCurrent } from "./nav-links";
 
-// Below lg: the whole menu on one deep spruce screen. The pages in large type, then the account, the language and,
+// Below lg: the whole menu on one deep cobalt screen. The pages in large type, then the account, the language and,
 // pinned to the bottom where the thumb is, "Book a test". A modal dialog: focus stays inside, the page behind
 // doesn't scroll, Escape closes it and focus goes back to the menu button.
 export function MobileMenu() {

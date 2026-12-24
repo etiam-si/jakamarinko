@@ -20,6 +20,9 @@ import slLanding from "../messages/sl/landing.json";
 // US-009 no heavy dependency, US-010 conversion. The header, sign-in, account and booking have their own spec
 // (polish-header.spec.ts), so element checks here look at the page body (main) and the footer.
 
+// Every test here only reads pages, so they run in parallel and spread over the CI shards (one file was 9 of 11 minutes).
+test.describe.configure({ mode: "parallel" });
+
 const locales = ["en", "sl"] as const;
 type Locale = (typeof locales)[number];
 const widths = [320, 360, 375, 390, 414, 430, 768, 1024, 1440];
